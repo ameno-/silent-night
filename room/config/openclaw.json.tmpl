@@ -1,0 +1,28 @@
+{
+  "gateway": { "mode": "local", "port": @PORT@, "bind": "loopback",
+    "auth": { "mode": "token", "token": "@TOKEN@" }, "tailscale": { "mode": "off" } },
+  "agents": {
+    "defaults": {
+      "workspace": "/room/workspace",
+      "models": { "vllm-local/inkling": {} },
+      "model": { "primary": "vllm-local/inkling" },
+      "sandbox": { "mode": "off" }
+    }
+  },
+  "tools": { "profile": "full" },
+  "update": { "checkOnStart": false },
+  "telemetry": { "enabled": false },
+  "env": { "vars": { "OPENCLAW_NO_AUTO_UPDATE": "1", "DO_NOT_TRACK": "1", "CLAWHUB_DISABLE_TELEMETRY": "1" } },
+  "models": {
+    "mode": "merge",
+    "catalogRefresh": { "enabled": false },
+    "providers": {
+      "vllm-local": {
+        "baseUrl": "http://172.17.0.1:18811/v1", "api": "openai-completions", "auth": "none",
+        "models": [ { "id": "inkling", "name": "inkling", "contextWindow": 128000, "maxTokens": 32768,
+          "input": ["text"], "cost": { "input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0 }, "reasoning": false } ]
+      }
+    }
+  },
+  "hooks": { "internal": { "entries": { "session-memory": { "enabled": false } } } }
+}

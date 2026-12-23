@@ -1,0 +1,86 @@
+{
+  "id": "silent-night",
+  "name": "Silent Night",
+  "description": "Shows what the sandbox wall refuses, in the session where it happened, and lets the user open a narrow door.",
+  "version": "0.1.0",
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "holdHostCalls": {
+        "type": "boolean",
+        "description": "Hold host-side network tools for approval in sandboxed sessions. Off by default."
+      },
+      "boundaryFile": {
+        "type": "string",
+        "description": "Standing-allowance boundary policy file, outside any agent workspace."
+      },
+      "grantMinutes": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 60
+      },
+      "roomName": {
+        "type": "string",
+        "description": "Name of the sealed room sandbox. Default tax-room."
+      },
+      "roomIncognito": {
+        "type": "boolean",
+        "description": "Use an incognito room session. Off by default until OpenClaw fixes incognito tool continuation."
+      },
+      "roomUiPort": {
+        "type": "integer",
+        "minimum": 1024,
+        "maximum": 65535,
+        "description": "Port of the room own Control UI. Default 18790."
+      },
+      "doorPort": {
+        "type": "integer",
+        "minimum": 1024,
+        "maximum": 65535,
+        "description": "Host loopback port the room door listens on. Default 19002."
+      },
+      "roomDir": {
+        "type": "string",
+        "description": "Directory holding the room scripts."
+      },
+      "roomDocs": {
+        "type": "string",
+        "description": "Folder mounted read-only as /sandbox/docs."
+      },
+      "roomPack": {
+        "type": "string",
+        "description": "Folder mounted read-only as /sandbox/pack."
+      },
+      "roomCalc": {
+        "type": "string",
+        "description": "Folder mounted read-only as /sandbox/calc."
+      },
+      "roomSkills": {
+        "type": "string",
+        "description": "Colon-separated skill folders for the room workspace."
+      },
+      "modelHosting": {
+        "type": "string",
+        "enum": [
+          "local",
+          "hosted"
+        ],
+        "description": "Where the room's model runs. 'local' (default) means a model server on this machine. 'hosted' means the model runs elsewhere: the tools stay in the sealed room, but the prompt text leaves this machine, and the room says so on screen and on the receipt."
+      }
+    }
+  },
+  "activation": {
+    "onStartup": true
+  },
+  "controlUi": {
+    "entry": "dist/control-ui/e13944e6cd783b2c9df1eb41d5c2209779a2249cbb592a7620e73c55b3591616/index.js"
+  },
+  "contracts": {
+    "tools": [
+      "sandbox_allow_request",
+      "room_door_request",
+      "room_note_release"
+    ]
+  }
+}
