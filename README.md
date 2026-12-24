@@ -16,9 +16,24 @@ Built for the [OpenClaw Challenge: Round 2](https://dev.to/challenges/openclaw-2
 | `agent/workspace/` | The room agent's instructions and skills. |
 | `skills/` | `year-end-tax-md` and `estate-planning-md`, written clean-room (see `CLEANROOM.md`). |
 | `pack/figures.json` | Sourced 2026 federal and Maryland figures the skills and gate cite. |
+| `calc/` | The rule-based issue finder (`review.py`) and the tax calculator (`python3 -m calc`). |
+| `household/` | The fictional Bexley household's documents. |
+| `examples/run3-note.md` | The note released in the recorded run. |
+| `tools/check.mjs` | The offline check. |
 | `plugin/tools/` | Run, record and check scripts used for the demo. |
 
-This is a source snapshot. The issue finder (`calc/review.py`), the calculator and the sample household's documents are not in this repository yet, so a clone can't reproduce the demo. The plugin expects them under `roomCalc` and `roomDocs` (see `plugin/silent-night/openclaw.plugin.json`), and the fallback finder beside the pack.
+## Check it in a minute, offline
+
+You need Node.js 23.6 or later and Python 3. No Docker, OpenShell, model, account or `npm install`.
+
+```sh
+git clone https://github.com/ameno-/silent-night && cd silent-night
+node tools/check.mjs
+```
+
+It runs the issue finder on the fictional household (18 issues, no model), replays the note released in the recorded run through the plugin's real gate (7 of 7), then removes the note's lines about one issue and shows the gate blocking it (6 of 7).
+
+The live room also needs OpenShell, Docker and a model server. The plugin reads the calculator, finder and documents from `roomCalc` and `roomDocs` (see `plugin/silent-night/openclaw.plugin.json`).
 
 ## Requirements
 
