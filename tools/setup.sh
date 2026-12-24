@@ -1,5 +1,6 @@
 #!/bin/sh
-# Fetch the Walzer checkout used for headless rendering and for the sample files the page serves.
+# Demo recording only: fetch the Walzer checkout whose playwright-core plugin/tools/ai_lab_run.sh uses to drive the browser.
+# The plugin, the room and tools/check.mjs do not need it.
 set -e
 cd "$(dirname "$0")/.."
 mkdir -p vendor
