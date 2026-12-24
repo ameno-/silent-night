@@ -5,7 +5,9 @@ Python 3.12, standard library only. The address comes from $SILENT_NIGHT_OUTBOX
 (default http://host.openshell.internal:19002/note). urllib honours the sandbox proxy settings.
 """
 import os
+import re
 import sys
+import unicodedata
 import urllib.error
 import urllib.request
 
@@ -18,6 +20,15 @@ def main(argv):
         return 2
     with open(argv[1], "rb") as f:
         data = f.read()
+    # Do not send the number to the host, even to explain why it was rejected.
+    try:
+        text = unicodedata.normalize("NFKC", data.decode("utf-8"))
+    except UnicodeDecodeError:
+        print("The note must be UTF-8 text.", file=sys.stderr)
+        return 1
+    if re.search(r"(?<![0-9])[0-9]{3}[- ]?[0-9]{2}[- ]?[0-9]{4}(?![0-9])", text):
+        print("Remove the possible SSN before sending. No request made.", file=sys.stderr)
+        return 1
     req = urllib.request.Request(URL, data=data, method="POST",
                                  headers={"content-type": "application/octet-stream"})
     try:

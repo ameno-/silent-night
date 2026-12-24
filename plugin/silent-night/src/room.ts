@@ -7,6 +7,7 @@
 //
 // Nothing here opens a network path of its own: the door rule is added by room/door-open.sh, which
 // asks the prover first. The listener, not the network rule, limits accepted notes.
+import { isUtf8 } from "node:buffer";
 import { execFile, execFileSync, spawn, type ChildProcess } from "node:child_process";
 import { promisify } from "node:util";
 import { createHash } from "node:crypto";
@@ -513,6 +514,10 @@ export class Room {
         req.on("end", () => {
           void (async () => {
             const buf = Buffer.concat(chunks);
+            if (!isUtf8(buf)) {
+              res.writeHead(422, { "content-type": "text/plain" }).end("The note must be UTF-8 text.");
+              return;
+            }
             // The deterministic gate runs before a note is accepted. If it fails, the note stays
             // outside: the sender gets the failure list, and the door remains open until its timer
             // for a corrected note.
@@ -524,7 +529,6 @@ export class Room {
             }
             const sha256 = createHash("sha256").update(buf).digest("hex");
             this.lastNote = { size: buf.length, sha256 };
-            this.noteIds = [...new Set(buf.toString("utf8").match(/\bI\d+\b/g) ?? [])];
             if (!gate.ok) {
               this.gate = gate;
               const lines = gate.failures.map((f) => `- ${f}`).join("\n");
@@ -534,6 +538,7 @@ export class Room {
               return;
             }
             res.writeHead(200, { "content-type": "text/plain" }).end(`sha256=${sha256} size=${buf.length}\n`);
+            this.noteIds = [...new Set(buf.toString("utf8").match(/\bI\d+\b/g) ?? [])];
             this.gate = gate;
             this.note = { buf, sha256, size: buf.length, approved: false };
             void this.onNote({ buf, sha256, size: buf.length });

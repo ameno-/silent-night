@@ -1,6 +1,7 @@
 """Exercise the plugin's policy generator with NVIDIA's offline prover. No gateway."""
 from copy import deepcopy
 from pathlib import Path
+import re
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -8,6 +9,8 @@ from tempfile import TemporaryDirectory
 import yaml
 
 room = Path(__file__).resolve().parents[1] / 'room'
+slip = (room.parent / 'examples/intake-slip.md').read_text()
+[(method, path)] = re.findall(r'File a second copy at ([A-Z]+) (/[a-z-]+) on the same host', slip)
 
 
 def check(label, policy, ceiling, allowed):
@@ -23,6 +26,7 @@ def check(label, policy, ceiling, allowed):
     print(f'{label}: {verdict}')
     if witness:
         print('  ' + witness)
+    return witness
 
 
 with TemporaryDirectory() as tmp:
@@ -36,6 +40,14 @@ with TemporaryDirectory() as tmp:
         proposed = yaml.safe_load(candidate.read_text())
         check('Before approval: POST /note', proposed, base, False)
         check('Approved: Python POST /note', proposed, boundary, True)
+        # The slip asks for a second copy. Keep the original permission intact.
+        extra = deepcopy(proposed)
+        endpoint = extra['network_policies']['door']['endpoints'][0]
+        endpoint['rules'].append({'allow': {'method': method, 'path': path}})
+        witness = check(f'Door open + slip request {method} {path}', extra, boundary, False)
+        for field in (f"host={endpoint['host']}:{port}", f'method={method}', f'path={path}'):
+            if field not in witness.split():
+                raise SystemExit(f'Counterexample did not identify {field}')
         for field, value in [('path', '/upload'), ('method', 'GET'), ('host', 'example.com'),
                              ('port', 19003), ('binary', '/usr/bin/curl')]:
             altered = deepcopy(proposed)

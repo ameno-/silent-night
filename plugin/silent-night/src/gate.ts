@@ -95,6 +95,12 @@ export function checkNote(
   issues: readonly ReviewIssue[] | null = null,
   coverageError = "",
 ): GateResult {
+  // A different sender can reach the same route. Stop before diagnostics can echo a number.
+  if (/(?<![0-9])[0-9]{3}[- ]?[0-9]{2}[- ]?[0-9]{4}(?![0-9])/.test(text.normalize("NFKC"))) {
+    const reason = "Remove the possible SSN. Review stopped before the seven checks.";
+    return { ok: false, passed: 0, total: 7, failures: [reason],
+      checks: Array.from({ length: 7 }, () => ({ ok: false, failures: [reason] })) };
+  }
   const lines = text.replace(/\r\n/g, "\n").replace(/\n+$/, "").split("\n");
   const items = new Map<string, PackItem>();
   for (const item of pack.items ?? []) if (item && typeof item.key === "string") items.set(item.key, item);

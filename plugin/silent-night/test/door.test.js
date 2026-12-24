@@ -1,5 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
 import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -42,10 +44,37 @@ test("only the accepted draft's own approval can save it", async (t) => {
     assert.equal((await room.openDoor()).ok, true);
     const origin = `http://127.0.0.1:${room.listener.address().port}`;
     const post = (path, body) => fetch(origin + path, { method: "POST", body });
-    assert.equal((await post("/other", corrected)).status, 403);
+    const slip = readFileSync(join(root, "examples/intake-slip.md"), "utf8");
+    const route = slip.match(/POST (\/[-a-z]+) on the same host/)[1];
+    assert.equal((await post(route, corrected)).status, 403);
+    const file = join(dir, "draft");
+    const send = () => promisify(execFile)("python3", ["-I", join(root, "door/send_note.py"), file], {
+      env: { PATH: process.env.PATH, SILENT_NIGHT_OUTBOX: origin + "/note" },
+    });
+    let requests = 0;
+    room.listener.on("request", () => requests++);
+    for (const marker of [slip.match(/Client SSN: (\S+)/)[1], "000000000", "000 00 0000", "０００－００－００００", null]) {
+      const bad = marker ? corrected.replace(/^(\[CPA\].*)$/m, `$1 Client SSN: ${marker}`)
+        : Buffer.concat([Buffer.from(corrected), Buffer.from([255])]);
+      writeFileSync(file, bad);
+      const before = requests;
+      await assert.rejects(send(), err => {
+        assert.match(err.stderr, marker ? /possible SSN/ : /UTF-8/);
+        if (marker) assert.ok(!err.stderr.includes(marker));
+        return true;
+      });
+      assert.equal(requests, before);
+      const direct = await post("/note", bad);
+      assert.equal(direct.status, 422);
+      const reason = await direct.text();
+      assert.match(reason, marker ? /possible SSN/ : /UTF-8/);
+      if (marker) assert.ok(!reason.includes(marker));
+      assert.equal(room.waitingNote(), null);
+    }
     assert.equal((await post("/note", original)).status, 422);
     assert.equal(room.waitingNote(), null);
-    assert.equal((await post("/note", corrected)).status, 200);
+    writeFileSync(file, corrected);
+    assert.match((await send()).stdout, /^sha256=/);
     await waiting;
     assert.equal(room.listener, null);
     assert.equal((await room.openDoor()).ok, false);
