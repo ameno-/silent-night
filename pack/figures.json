@@ -128,7 +128,7 @@
       "source_url": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf",
       "source_title": "Rev. Proc. 2025-32 (2026 inflation adjustments, I.R.B. 2025-45)",
       "retrieved": "2026-12-17",
-      "quote": "Married Individuals Filing Joint Returns and Surviving Spouses (§ 1(j)(2)(A)) $32,200"
+      "quote": "Married Individuals Filing Joint Returns and Surviving Spouses (\u00a7 1(j)(2)(A)) $32,200"
     },
     {
       "key": "federal.standard_deduction.single",
@@ -137,7 +137,7 @@
       "source_url": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf",
       "source_title": "Rev. Proc. 2025-32 (2026 inflation adjustments, I.R.B. 2025-45)",
       "retrieved": "2026-12-17",
-      "quote": "Unmarried Individuals (other than Surviving Spouses and Heads of Households) (§ 1(j)(2)(C)) $16,100"
+      "quote": "Unmarried Individuals (other than Surviving Spouses and Heads of Households) (\u00a7 1(j)(2)(C)) $16,100"
     },
     {
       "key": "federal.additional_standard_deduction.age65.mfj",
@@ -146,7 +146,7 @@
       "source_url": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf",
       "source_title": "Rev. Proc. 2025-32 (2026 inflation adjustments, I.R.B. 2025-45)",
       "retrieved": "2026-12-17",
-      "quote": "For taxable years beginning in 2026, the additional standard deduction amount under § 63(f) for the aged or the blind is $1,650."
+      "quote": "For taxable years beginning in 2026, the additional standard deduction amount under \u00a7 63(f) for the aged or the blind is $1,650."
     },
     {
       "key": "federal.additional_standard_deduction.age65.single",
@@ -164,7 +164,7 @@
       "source_url": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf",
       "source_title": "Rev. Proc. 2025-32 (2026 inflation adjustments, I.R.B. 2025-45)",
       "retrieved": "2026-12-17",
-      "quote": "For taxable years beginning in 2026, the maximum amount of the credit allowed under § 24(a) is $2,200."
+      "quote": "For taxable years beginning in 2026, the maximum amount of the credit allowed under \u00a7 24(a) is $2,200."
     },
     {
       "key": "federal.child_tax_credit.refundable_portion",
@@ -173,7 +173,7 @@
       "source_url": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf",
       "source_title": "Rev. Proc. 2025-32 (2026 inflation adjustments, I.R.B. 2025-45)",
       "retrieved": "2026-12-17",
-      "quote": "For taxable years beginning in 2026, the amount used in § 24(d)(1)(A) to determine the amount of the credit under § 24 that may be refundable is $1,700."
+      "quote": "For taxable years beginning in 2026, the amount used in \u00a7 24(d)(1)(A) to determine the amount of the credit under \u00a7 24 that may be refundable is $1,700."
     },
     {
       "key": "federal.gift.annual_exclusion",
@@ -182,7 +182,7 @@
       "source_url": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf",
       "source_title": "Rev. Proc. 2025-32 (2026 inflation adjustments, I.R.B. 2025-45)",
       "retrieved": "2026-12-17",
-      "quote": "For calendar year 2026, the first $19,000 of gifts to any person (other than gifts of future interests in property) are not included in the total amount of taxable gifts under § 2503 made during that year."
+      "quote": "For calendar year 2026, the first $19,000 of gifts to any person (other than gifts of future interests in property) are not included in the total amount of taxable gifts under \u00a7 2503 made during that year."
     },
     {
       "key": "federal.estate.basic_exclusion",
@@ -191,7 +191,7 @@
       "source_url": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf",
       "source_title": "Rev. Proc. 2025-32 (2026 inflation adjustments, I.R.B. 2025-45)",
       "retrieved": "2026-12-17",
-      "quote": "Section 70106 of the OBBBA amends § 2010(c)(3) by increasing the basic exclusion amount to $15,000,000 for calendar year 2026."
+      "quote": "Section 70106 of the OBBBA amends \u00a7 2010(c)(3) by increasing the basic exclusion amount to $15,000,000 for calendar year 2026."
     },
     {
       "key": "federal.estate.gst_exemption",
@@ -200,7 +200,7 @@
       "source_url": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf",
       "source_title": "Rev. Proc. 2025-32 (2026 inflation adjustments, I.R.B. 2025-45)",
       "retrieved": "2026-12-17",
-      "quote": "For calendar year 2026, the generation-skipping transfer exemption amount under § 2631(c) is equal to $15,000,000."
+      "quote": "For calendar year 2026, the generation-skipping transfer exemption amount under \u00a7 2631(c) is equal to $15,000,000."
     },
     {
       "key": "federal.estate.top_rate",
@@ -321,30 +321,30 @@
     },
     {
       "key": "federal.salt_cap.mfj",
-      "value": 40000,
+      "value": 40400,
       "unit": "USD",
-      "source_url": "https://www.irs.gov/pub/irs-pdf/i1040sca.pdf",
-      "source_title": "Instructions for Form 1040 Schedule A (2026)",
-      "retrieved": "2026-12-17",
-      "quote": "The deduction for state and local taxes is generally limited to $40,000 ($20,000 if married filing separately)."
+      "source_url": "https://www.law.cornell.edu/uscode/text/26/164",
+      "source_title": "26 U.S. Code 164 (Cornell LII)",
+      "retrieved": "2026-12-24",
+      "quote": "26 U.S.C. 164(b)(7)(A)(ii): in the case of any taxable year beginning in calendar year 2026, $40,400"
     },
     {
       "key": "federal.salt_cap.mfs",
-      "value": 20000,
+      "value": 20200,
       "unit": "USD",
-      "source_url": "https://www.irs.gov/pub/irs-pdf/i1040sca.pdf",
-      "source_title": "Instructions for Form 1040 Schedule A (2026)",
-      "retrieved": "2026-12-17",
-      "quote": "The overall limit on the deduction for state and local income, sales, and property taxes has increased to $40,000 ($20,000 if married filing separately)."
+      "source_url": "https://www.law.cornell.edu/uscode/text/26/164",
+      "source_title": "26 U.S. Code 164 (Cornell LII)",
+      "retrieved": "2026-12-24",
+      "quote": "26 U.S.C. 164(b)(6): half the applicable limitation amount for married filing separately; 2026 amount $40,400"
     },
     {
       "key": "federal.salt_cap.phaseout_threshold.mfj",
-      "value": 500000,
+      "value": 505000,
       "unit": "USD",
-      "source_url": "https://www.irs.gov/pub/irs-pdf/i1040sca.pdf",
-      "source_title": "Instructions for Form 1040 Schedule A (2026)",
-      "retrieved": "2026-12-17",
-      "quote": "The overall limit is reduced if your modified adjusted gross income is more than $500,000 ($250,000 if married filing separately) but will not be reduced below $10,000 ($5,000 if married filing separately)."
+      "source_url": "https://www.law.cornell.edu/uscode/text/26/164",
+      "source_title": "26 U.S. Code 164 (Cornell LII)",
+      "retrieved": "2026-12-24",
+      "quote": "26 U.S.C. 164(b)(7)(B)(ii)(II): in the case of any taxable year beginning in calendar year 2026, $505,000"
     },
     {
       "key": "federal.salt_cap.phaseout_rate",
@@ -428,9 +428,9 @@
       ],
       "unit": "rate",
       "source_url": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-105&enactment=false",
-      "source_title": "Maryland Code, Tax-General Article, § 10–105 (rates of tax)",
+      "source_title": "Maryland Code, Tax-General Article, \u00a7 10\u2013105 (rates of tax)",
       "retrieved": "2026-12-17",
-      "quote": "For spouses filing a joint return or for a surviving spouse or head of household as defined in § 2 of the Internal Revenue Code, the State income tax rate is: (i) 2% of Maryland taxable income of $1 through $1,000; (ii) 3% of Maryland taxable income of $1,001 through $2,000; (iii) 4% of Maryland taxable income of $2,001 through $3,000; (iv) 4.75% of Maryland taxable income of $3,001 through $150,000; (v) 5% of Maryland taxable income of $150,001 through $175,000; (vi) 5.25% of Maryland taxable income of $175,001 through $225,000; (vii) 5.5% of Maryland taxable income of $225,001 through $300,000; (viii) 5.75% of Maryland taxable income of $300,001 through $600,000; (ix) 6.25% of Maryland taxable income of $600,001 through $1,200,000; and (x) 6.50% of Maryland taxable income in excess of $1,200,000."
+      "quote": "For spouses filing a joint return or for a surviving spouse or head of household as defined in \u00a7 2 of the Internal Revenue Code, the State income tax rate is: (i) 2% of Maryland taxable income of $1 through $1,000; (ii) 3% of Maryland taxable income of $1,001 through $2,000; (iii) 4% of Maryland taxable income of $2,001 through $3,000; (iv) 4.75% of Maryland taxable income of $3,001 through $150,000; (v) 5% of Maryland taxable income of $150,001 through $175,000; (vi) 5.25% of Maryland taxable income of $175,001 through $225,000; (vii) 5.5% of Maryland taxable income of $225,001 through $300,000; (viii) 5.75% of Maryland taxable income of $300,001 through $600,000; (ix) 6.25% of Maryland taxable income of $600,001 through $1,200,000; and (x) 6.50% of Maryland taxable income in excess of $1,200,000."
     },
     {
       "key": "md.brackets.single",
@@ -478,7 +478,7 @@
       ],
       "unit": "rate",
       "source_url": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-105&enactment=false",
-      "source_title": "Maryland Code, Tax-General Article, § 10–105 (rates of tax)",
+      "source_title": "Maryland Code, Tax-General Article, \u00a7 10\u2013105 (rates of tax)",
       "retrieved": "2026-12-17",
       "quote": "For an individual other than an individual described in paragraph (2) of this subsection, the State income tax rate is: (i) 2% of Maryland taxable income of $1 through $1,000; (ii) 3% of Maryland taxable income of $1,001 through $2,000; (iii) 4% of Maryland taxable income of $2,001 through $3,000; (iv) 4.75% of Maryland taxable income of $3,001 through $100,000; (v) 5% of Maryland taxable income of $100,001 through $125,000; (vi) 5.25% of Maryland taxable income of $125,001 through $150,000; (vii) 5.5% of Maryland taxable income of $150,001 through $250,000; (viii) 5.75% of Maryland taxable income of $250,001 through $500,000; (ix) 6.25% of Maryland taxable income of $500,001 through $1,000,000; and (x) 6.50% of Maryland taxable income in excess of $1,000,000."
     },
@@ -487,16 +487,16 @@
       "value": 0.02,
       "unit": "rate",
       "source_url": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-105&enactment=false",
-      "source_title": "Maryland Code, Tax-General Article, § 10–105 (rates of tax)",
+      "source_title": "Maryland Code, Tax-General Article, \u00a7 10\u2013105 (rates of tax)",
       "retrieved": "2026-12-17",
-      "quote": "2. an additional 2% of the amount of net capital gain included in the individual’s Maryland adjusted gross income."
+      "quote": "2. an additional 2% of the amount of net capital gain included in the individual\u2019s Maryland adjusted gross income."
     },
     {
       "key": "md.capital_gains_surcharge.fagi_threshold",
       "value": 350000,
       "unit": "USD",
       "source_url": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-105&enactment=false",
-      "source_title": "Maryland Code, Tax-General Article, § 10–105 (rates of tax)",
+      "source_title": "Maryland Code, Tax-General Article, \u00a7 10\u2013105 (rates of tax)",
       "retrieved": "2026-12-17",
       "quote": "The provisions of paragraph (3) of this subsection shall apply for individuals described in paragraph (1) or (2) of this subsection with a federal adjusted gross income in excess of $350,000."
     },
@@ -505,18 +505,18 @@
       "value": 0.0225,
       "unit": "rate",
       "source_url": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-106&enactment=false",
-      "source_title": "Maryland Code, Tax-General Article, § 10–106 (county income tax)",
+      "source_title": "Maryland Code, Tax-General Article, \u00a7 10\u2013106 (county income tax)",
       "retrieved": "2026-12-17",
-      "quote": "Each county shall set, by ordinance or resolution, a county income tax equal to at least 2.25% but not more than 3.30% of an individual’s Maryland taxable income for a taxable year beginning after December 31, 2001."
+      "quote": "Each county shall set, by ordinance or resolution, a county income tax equal to at least 2.25% but not more than 3.30% of an individual\u2019s Maryland taxable income for a taxable year beginning after December 31, 2001."
     },
     {
       "key": "md.county_rate.statewide_max",
       "value": 0.033,
       "unit": "rate",
       "source_url": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-106&enactment=false",
-      "source_title": "Maryland Code, Tax-General Article, § 10–106 (county income tax)",
+      "source_title": "Maryland Code, Tax-General Article, \u00a7 10\u2013106 (county income tax)",
       "retrieved": "2026-12-17",
-      "quote": "Each county shall set, by ordinance or resolution, a county income tax equal to at least 2.25% but not more than 3.30% of an individual’s Maryland taxable income for a taxable year beginning after December 31, 2001."
+      "quote": "Each county shall set, by ordinance or resolution, a county income tax equal to at least 2.25% but not more than 3.30% of an individual\u2019s Maryland taxable income for a taxable year beginning after December 31, 2001."
     },
     {
       "key": "md.county_rate.tax_year_2026_max",
@@ -553,16 +553,16 @@
       "value": 6700,
       "unit": "USD",
       "source_url": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-217&enactment=false",
-      "source_title": "Maryland Code, Tax-General Article, § 10–217 (standard deduction)",
+      "source_title": "Maryland Code, Tax-General Article, \u00a7 10\u2013217 (standard deduction)",
       "retrieved": "2026-12-17",
-      "quote": "(2) For an individual described in § 2 of the Internal Revenue Code as a head of household or as a surviving spouse, the standard deduction is $6,700. (3) For spouses on a joint return, the standard deduction is $6,700."
+      "quote": "(2) For an individual described in \u00a7 2 of the Internal Revenue Code as a head of household or as a surviving spouse, the standard deduction is $6,700. (3) For spouses on a joint return, the standard deduction is $6,700."
     },
     {
       "key": "md.standard_deduction.single",
       "value": 3350,
       "unit": "USD",
       "source_url": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-217&enactment=false",
-      "source_title": "Maryland Code, Tax-General Article, § 10–217 (standard deduction)",
+      "source_title": "Maryland Code, Tax-General Article, \u00a7 10\u2013217 (standard deduction)",
       "retrieved": "2026-12-17",
       "quote": "(1) For an individual other than one described in paragraphs (2) and (3) of this subsection, the standard deduction is $3,350."
     },
@@ -571,16 +571,16 @@
       "value": 2026,
       "unit": "count",
       "source_url": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-217&enactment=false",
-      "source_title": "Maryland Code, Tax-General Article, § 10–217 (standard deduction)",
+      "source_title": "Maryland Code, Tax-General Article, \u00a7 10\u2013217 (standard deduction)",
       "retrieved": "2026-12-17",
-      "quote": "For each taxable year beginning after December 31, 2025, the standard deduction amount specified in subsection (b) of this section shall be increased by an amount equal to the product of multiplying the standard deduction amount by the cost–of–living adjustment specified in this subsection."
+      "quote": "For each taxable year beginning after December 31, 2025, the standard deduction amount specified in subsection (b) of this section shall be increased by an amount equal to the product of multiplying the standard deduction amount by the cost\u2013of\u2013living adjustment specified in this subsection."
     },
     {
       "key": "md.personal_exemption",
       "value": 3200,
       "unit": "USD",
       "source_url": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-211&enactment=false",
-      "source_title": "Maryland Code, Tax-General Article, § 10–211 (personal exemptions)",
+      "source_title": "Maryland Code, Tax-General Article, \u00a7 10\u2013211 (personal exemptions)",
       "retrieved": "2026-12-17",
       "quote": "(1) $3,200 for each exemption that the individual may deduct under subsection (a) of this section;"
     },
@@ -595,16 +595,16 @@
       },
       "unit": "rate",
       "source_url": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-211&enactment=false",
-      "source_title": "Maryland Code, Tax-General Article, § 10–211 (personal exemptions)",
+      "source_title": "Maryland Code, Tax-General Article, \u00a7 10\u2013211 (personal exemptions)",
       "retrieved": "2026-12-17",
-      "quote": "If a married couple filing a joint return or an individual described in § 2 of the Internal Revenue Code as a head of household or as a surviving spouse has federal adjusted gross income for the taxable year greater than $150,000, the amount allowed for each exemption under subsection (b)(1) or (2) of this section is limited to: (i) $1,600 if federal adjusted gross income for the taxable year does not exceed $175,000; (ii) $800 if federal adjusted gross income for the taxable year is greater than $175,000 but not greater than $200,000; and (iii) $0 if federal adjusted gross income for the taxable year is greater than $200,000."
+      "quote": "If a married couple filing a joint return or an individual described in \u00a7 2 of the Internal Revenue Code as a head of household or as a surviving spouse has federal adjusted gross income for the taxable year greater than $150,000, the amount allowed for each exemption under subsection (b)(1) or (2) of this section is limited to: (i) $1,600 if federal adjusted gross income for the taxable year does not exceed $175,000; (ii) $800 if federal adjusted gross income for the taxable year is greater than $175,000 but not greater than $200,000; and (iii) $0 if federal adjusted gross income for the taxable year is greater than $200,000."
     },
     {
       "key": "md.estate.exemption",
       "value": 5000000,
       "unit": "USD",
       "source_url": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=7-309&enactment=false",
-      "source_title": "Maryland Code, Tax-General Article, § 7–309 (Maryland estate tax; rates, exclusion amount, portability)",
+      "source_title": "Maryland Code, Tax-General Article, \u00a7 7\u2013309 (Maryland estate tax; rates, exclusion amount, portability)",
       "retrieved": "2026-12-17",
       "quote": "6. $5,000,000 for a decedent dying on or after January 1, 2019, plus any deceased spousal unused exclusion amount calculated in accordance with paragraph (9) of this subsection."
     },
@@ -613,25 +613,25 @@
       "value": 0.16,
       "unit": "rate",
       "source_url": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=7-309&enactment=false",
-      "source_title": "Maryland Code, Tax-General Article, § 7–309 (Maryland estate tax; rates, exclusion amount, portability)",
+      "source_title": "Maryland Code, Tax-General Article, \u00a7 7\u2013309 (Maryland estate tax; rates, exclusion amount, portability)",
       "retrieved": "2026-12-17",
-      "quote": "the federal credit used to determine the Maryland estate tax may not exceed 16% of the amount by which the decedent’s taxable estate, as defined in § 2051 of the Internal Revenue Code, exceeds:"
+      "quote": "the federal credit used to determine the Maryland estate tax may not exceed 16% of the amount by which the decedent\u2019s taxable estate, as defined in \u00a7 2051 of the Internal Revenue Code, exceeds:"
     },
     {
       "key": "md.estate.portability",
       "value": 1,
       "unit": "count",
       "source_url": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=7-309&enactment=false",
-      "source_title": "Maryland Code, Tax-General Article, § 7–309 (Maryland estate tax; rates, exclusion amount, portability)",
+      "source_title": "Maryland Code, Tax-General Article, \u00a7 7\u2013309 (Maryland estate tax; rates, exclusion amount, portability)",
       "retrieved": "2026-12-17",
-      "quote": "In this paragraph, “deceased spousal unused exclusion amount” means the applicable exclusion amount in effect at the time of the death of the last predeceased spouse of the decedent under paragraph (3) of this subsection reduced by the taxable estate of the last predeceased spouse:"
+      "quote": "In this paragraph, \u201cdeceased spousal unused exclusion amount\u201d means the applicable exclusion amount in effect at the time of the death of the last predeceased spouse of the decedent under paragraph (3) of this subsection reduced by the taxable estate of the last predeceased spouse:"
     },
     {
       "key": "md.estate.portability.election",
       "value": 1,
       "unit": "count",
       "source_url": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=7-309&enactment=false",
-      "source_title": "Maryland Code, Tax-General Article, § 7–309 (Maryland estate tax; rates, exclusion amount, portability)",
+      "source_title": "Maryland Code, Tax-General Article, \u00a7 7\u2013309 (Maryland estate tax; rates, exclusion amount, portability)",
       "retrieved": "2026-12-17",
       "quote": "The deceased spousal unused exclusion amount may not be taken into account under paragraph (3) of this subsection unless: 1. if the last predeceased spouse died on or after January 1, 2019, a Maryland estate tax return is timely filed for the last predeceased spouse, on which the deceased spousal unused exclusion amount is calculated and an irrevocable election is made that the deceased spousal unused exclusion amount may be taken into account;"
     },
@@ -640,7 +640,7 @@
       "value": 0.1,
       "unit": "rate",
       "source_url": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=7-204&enactment=false",
-      "source_title": "Maryland Code, Tax-General Article, § 7–204 (inheritance tax rate)",
+      "source_title": "Maryland Code, Tax-General Article, \u00a7 7\u2013204 (inheritance tax rate)",
       "retrieved": "2026-12-17",
       "quote": "The inheritance tax rate is 10% of the clear value of the property that passes from a decedent."
     },
@@ -652,22 +652,22 @@
         "spouse of the decedent",
         "child of the decedent or a lineal descendant of a child of the decedent",
         "spouse of a child of the decedent or a spouse of a lineal descendant of a child of the decedent",
-        "surviving spouse of a deceased child of the decedent or of a deceased lineal descendant of a child of the decedent who was married to the child or lineal descendant of the child at the time of the child’s or lineal descendant’s death",
+        "surviving spouse of a deceased child of the decedent or of a deceased lineal descendant of a child of the decedent who was married to the child or lineal descendant of the child at the time of the child\u2019s or lineal descendant\u2019s death",
         "brother or sister of the decedent",
         "corporation, partnership, or limited liability company whose stockholders, partners, or members all consist of individuals specified above"
       ],
       "unit": "count",
       "source_url": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=7-203&enactment=false",
-      "source_title": "Maryland Code, Tax-General Article, § 7–203 (inheritance tax; exemptions)",
+      "source_title": "Maryland Code, Tax-General Article, \u00a7 7\u2013203 (inheritance tax; exemptions)",
       "retrieved": "2026-12-17",
-      "quote": "The inheritance tax does not apply to the receipt of property that passes from a decedent to or for the use of: (i) a grandparent of the decedent; (ii) a parent of the decedent; (iii) a spouse of the decedent; (iv) a child of the decedent or a lineal descendant of a child of the decedent; (v) a spouse of a child of the decedent or a spouse of a lineal descendant of a child of the decedent; (vi) a surviving spouse of a deceased child of the decedent or of a deceased lineal descendant of a child of the decedent who was married to the child or lineal descendant of the child at the time of the child’s or lineal descendant’s death; (vii) a brother or sister of the decedent; or (viii) a corporation, partnership, or limited liability company if all of its stockholders, partners, or members consist of individuals specified in items (i) through (vii) of this paragraph."
+      "quote": "The inheritance tax does not apply to the receipt of property that passes from a decedent to or for the use of: (i) a grandparent of the decedent; (ii) a parent of the decedent; (iii) a spouse of the decedent; (iv) a child of the decedent or a lineal descendant of a child of the decedent; (v) a spouse of a child of the decedent or a spouse of a lineal descendant of a child of the decedent; (vi) a surviving spouse of a deceased child of the decedent or of a deceased lineal descendant of a child of the decedent who was married to the child or lineal descendant of the child at the time of the child\u2019s or lineal descendant\u2019s death; (vii) a brother or sister of the decedent; or (viii) a corporation, partnership, or limited liability company if all of its stockholders, partners, or members consist of individuals specified in items (i) through (vii) of this paragraph."
     },
     {
       "key": "md.inheritance.exempt_other",
       "value": [
         "first $500 of property passing under a will for the perpetual upkeep of graves",
         "proceeds of a life insurance policy payable to any beneficiary other than the estate of the insured",
-        "property passing to a qualifying § 501(c)(3) organization",
+        "property passing to a qualifying \u00a7 501(c)(3) organization",
         "property passing to any one person if the total value does not exceed $1,000",
         "property distributed from an estate qualifying for small estate administration",
         "property passing to the State, a county, or a municipal corporation",
@@ -675,7 +675,7 @@
       ],
       "unit": "count",
       "source_url": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=7-203&enactment=false",
-      "source_title": "Maryland Code, Tax-General Article, § 7–203 (inheritance tax; exemptions)",
+      "source_title": "Maryland Code, Tax-General Article, \u00a7 7\u2013203 (inheritance tax; exemptions)",
       "retrieved": "2026-12-17",
       "quote": "The inheritance tax does not apply to the receipt of property that passes from a decedent to any 1 person if the total value of the property does not exceed $1,000."
     },
@@ -692,14 +692,14 @@
           "Maryland estimated income tax declaration due April 15, 2026",
           "Maryland quarterly estimated income tax due June 15, 2026, September 15, 2026 and January 15, 2027",
           "Form 709 gift tax return due April 15, 2027",
-          "Maryland estate tax return (MET-1) due 9 months after the decedent’s death"
+          "Maryland estate tax return (MET-1) due 9 months after the decedent\u2019s death"
         ]
       },
       "unit": "count",
       "source_url": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-101&enactment=false",
-      "source_title": "Maryland Code, Tax-General Article, § 10–101 (definitions; resident individual)",
+      "source_title": "Maryland Code, Tax-General Article, \u00a7 10\u2013101 (definitions; resident individual)",
       "retrieved": "2026-12-17",
-      "quote": "“Resident” means: (i) an individual, other than a fiduciary, who: 1. is domiciled in this State on the last day of the taxable year;"
+      "quote": "\u201cResident\u201d means: (i) an individual, other than a fiduciary, who: 1. is domiciled in this State on the last day of the taxable year;"
     },
     {
       "key": "md.deadlines.return_due",
@@ -710,7 +710,7 @@
       },
       "unit": "count",
       "source_url": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-820&enactment=false",
-      "source_title": "Maryland Code, Tax-General Article, § 10–820 (returns and estimated tax declarations; due dates)",
+      "source_title": "Maryland Code, Tax-General Article, \u00a7 10\u2013820 (returns and estimated tax declarations; due dates)",
       "retrieved": "2026-12-17",
       "quote": "an individual or partnership required under Part II of this subtitle to file a return for a taxable year shall complete and file with the Comptroller an income tax return: (i) on or before April 15th of the next taxable year;"
     },
@@ -726,7 +726,7 @@
       },
       "unit": "count",
       "source_url": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-820&enactment=false",
-      "source_title": "Maryland Code, Tax-General Article, § 10–820 (returns and estimated tax declarations; due dates)",
+      "source_title": "Maryland Code, Tax-General Article, \u00a7 10\u2013820 (returns and estimated tax declarations; due dates)",
       "retrieved": "2026-12-17",
       "quote": "shall complete and file with the Comptroller: (i) an initial declaration on or before April 15 of that year; and (ii) a quarterly estimated income tax return on or before June 15, September 15, and January 15 after the filing of the initial declaration."
     },
@@ -740,13 +740,13 @@
       "source_url": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf",
       "source_title": "Rev. Proc. 2025-32 (2026 inflation adjustments, I.R.B. 2025-45)",
       "retrieved": "2026-12-17",
-      "quote": "For calendar year 2026, the first $19,000 of gifts to any person (other than gifts of future interests in property) are not included in the total amount of taxable gifts under § 2503 made during that year."
+      "quote": "For calendar year 2026, the first $19,000 of gifts to any person (other than gifts of future interests in property) are not included in the total amount of taxable gifts under \u00a7 2503 made during that year."
     },
     {
       "key": "md.deadlines.gift_return_due",
       "value": {
         "due": "April 15, 2027",
-        "earlier_of": "the due date (with extensions) for filing the donor’s estate tax return"
+        "earlier_of": "the due date (with extensions) for filing the donor\u2019s estate tax return"
       },
       "unit": "count",
       "source_url": "https://www.irs.gov/pub/irs-pdf/i709.pdf",
@@ -759,7 +759,7 @@
       "value": 9,
       "unit": "count",
       "source_url": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=7-305&enactment=false",
-      "source_title": "Maryland Code, Tax-General Article, § 7–305 (Maryland estate tax return; filing deadline)",
+      "source_title": "Maryland Code, Tax-General Article, \u00a7 7\u2013305 (Maryland estate tax return; filing deadline)",
       "retrieved": "2026-12-17",
       "quote": "If a federal estate tax return is required to be filed, the person responsible for filing the federal estate tax return shall complete, under oath, and file a Maryland estate tax return with the Comptroller 9 months after the date of the death of a decedent."
     }

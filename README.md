@@ -19,6 +19,7 @@ Built for the [OpenClaw Challenge: Round 2](https://dev.to/challenges/openclaw-2
 | `calc/` | The rule-based issue finder (`review.py`) and the tax calculator (`python3 -m calc`). |
 | `household/` | The fictional Bexley household's documents. |
 | `examples/run3-note.md` | The note released in the recorded run. |
+| `examples/run3-figures.json` | The figures pack as the recorded run used it. |
 | `tools/check.mjs` | The offline check. |
 | `plugin/tools/` | Run, record and check scripts used for the demo. |
 
@@ -31,7 +32,7 @@ git clone https://github.com/ameno-/silent-night && cd silent-night
 node tools/check.mjs
 ```
 
-It runs the issue finder on the fictional household (18 issues, no model), replays the note released in the recorded run through the plugin's real gate (7 of 7), then removes the note's lines about one issue and shows the gate blocking it (6 of 7).
+It runs the issue finder on the fictional household (18 issues, no model), replays the note released in the recorded run through the plugin's real gate (7 of 7), then removes the note's lines about one issue and shows the gate blocking it (6 of 7). Finally it replays the note against the corrected pack and the gate blocks it (6 of 7): the recorded run's pack had the 2025 SALT cap ($40,000) instead of the 2026 figure ($40,400, 26 U.S.C. 164(b)(7)). The gate checks the note against the pack, not against the law. `examples/run3-figures.json` is the pack as the run used it.
 
 The live room also needs OpenShell, Docker and a model server. The plugin reads the calculator, finder and documents from `roomCalc` and `roomDocs` (see `plugin/silent-night/openclaw.plugin.json`).
 
