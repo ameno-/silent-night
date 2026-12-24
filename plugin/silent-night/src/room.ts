@@ -6,7 +6,7 @@
 //   - The receipt counts come from room/events.py, which keeps only type, verdict, rule and program.
 //
 // Nothing here opens a network path of its own: the door rule is added by room/door-open.sh, which
-// asks the prover first, and it lets exactly one POST /note through from python3.12.
+// asks the prover first. The listener, not the network rule, limits accepted notes.
 import { execFile, execFileSync, spawn, type ChildProcess } from "node:child_process";
 import { promisify } from "node:util";
 import { createHash } from "node:crypto";
@@ -66,7 +66,7 @@ export class Room {
   private doorTimer: NodeJS.Timeout | null = null;
   private doorAsked = false;
   private eventError: string | null = null;
-  private note: { buf: Buffer; sha256: string; size: number } | null = null;
+  private note: { buf: Buffer; sha256: string; size: number; approved: boolean } | null = null;
   private gate: GateResult | null = null;
   private preflight: string | null = null;
   private docsDir: string | null = null;
@@ -471,14 +471,21 @@ export class Room {
 
   /** Open the door for real: the listener first, then the rule the prover allows. */
   async openDoor(): Promise<{ ok: boolean; message: string }> {
+    if (this.listener || this.note) return { ok: false, message: "A door or note is already pending." };
     try {
       await this.listen();
     } catch (e) {
+      await this.stopListener();
       const why = `the door could not listen on port ${this.opts.doorPort}: ${(e as Error).message}`;
       await this.opts.say(`Sandbox: ${why}.`);
       return { ok: false, message: `Sandbox: ${why}.` };
     }
+    const opening = this.listener;
     const r = await this.script("door-open.sh", [String(this.opts.doorPort)]);
+    if (!opening || opening !== this.listener) {
+      if (r.code === 0) await this.closeDoorRule();
+      return { ok: false, message: "Opening cancelled." };
+    }
     if (r.code !== 0) {
       const why = r.out.trim().split("\n").filter(Boolean).pop() ?? "the prover refused the door";
       await this.stopListener();
@@ -497,7 +504,7 @@ export class Room {
   private listen(): Promise<void> {
     return new Promise((ok, fail) => {
       const server = createServer((req, res) => {
-        if (req.method !== "POST" || this.note) {
+        if (req.method !== "POST" || req.url !== "/note" || this.listener !== server || !this.doorTimer || this.note) {
           res.writeHead(403, { "connection": "close" }).end();
           return;
         }
@@ -510,6 +517,11 @@ export class Room {
             // outside: the sender gets the failure list, and the door remains open until its timer
             // for a corrected note.
             const gate = await this.runGate(buf);
+            // Another request can win or the room can close while the finder runs.
+            if (this.listener !== server || !this.doorTimer || this.note) {
+              res.writeHead(403, { "connection": "close" }).end();
+              return;
+            }
             const sha256 = createHash("sha256").update(buf).digest("hex");
             this.lastNote = { size: buf.length, sha256 };
             this.noteIds = [...new Set(buf.toString("utf8").match(/\bI\d+\b/g) ?? [])];
@@ -523,7 +535,7 @@ export class Room {
             }
             res.writeHead(200, { "content-type": "text/plain" }).end(`sha256=${sha256} size=${buf.length}\n`);
             this.gate = gate;
-            this.note = { buf, sha256, size: buf.length };
+            this.note = { buf, sha256, size: buf.length, approved: false };
             void this.onNote({ buf, sha256, size: buf.length });
           })().catch((e) => {
             if (!res.headersSent) res.writeHead(500, { "content-type": "text/plain" });
@@ -557,8 +569,7 @@ export class Room {
       try {
         // Prefer the sandbox's own read-only docs through SSH, so drop-zone uploads are included
         // and no document text is read on the host for coverage.
-        const live = await this.recomputeIssues();
-        issues = live.map((i) => ({ id: i.id, title: i.title }));
+        issues = await this.recomputeIssues();
       } catch (sshError) {
         try {
           if (!this.docsDir) throw sshError;
@@ -573,6 +584,7 @@ export class Room {
           const list = parsed.map((item) => ({
             id: String((item as { id?: unknown }).id ?? ""),
             title: String((item as { title?: unknown }).title ?? ""),
+            owner: String((item as { owner?: unknown }).owner ?? ""),
           }));
           if (list.some((issue) => !/^I\d+$/.test(issue.id) || !issue.title.trim())) {
             throw new Error("finder returned an invalid issue");
@@ -602,8 +614,10 @@ export class Room {
     const gate = this.gate;
     if (!gate?.ok) return;
     if (this.doorTimer) { clearTimeout(this.doorTimer); this.doorTimer = null; }
-    await this.closeDoorRule();
-    await this.opts.say(`Sandbox: one note is waiting: ${n.size} bytes, sha256 ${n.sha256}. Checks: ${gate.passed}/${gate.total} passed. Say: release the waiting note.`);
+    const closed = await this.closeDoorRule();
+    await this.stopListener();
+    if (!closed) await this.opts.say("Sandbox: the listener stopped but rule removal failed. Check /wall.");
+    if (this.note?.buf === n.buf) await this.opts.say(`Sandbox: one note is waiting: ${n.size} bytes, sha256 ${n.sha256}. Checks: ${gate.passed}/${gate.total} passed. Say: release the waiting note.`);
   }
 
   /** Where this released note goes without overwriting an earlier one. */
@@ -617,7 +631,9 @@ export class Room {
   async releaseNote(): Promise<{ ok: boolean; message: string }> {
     const n = this.note;
     if (!n) return { ok: false, message: "There is no note waiting." };
+    if (!n.approved) return { ok: false, message: "This note needs its own approval." };
     if (!this.gate?.ok) return { ok: false, message: "The review gate did not pass; the note cannot be released." };
+    n.approved = false;
     mkdirSync(this.opts.outboxDir, { recursive: true });
     const target = this.outboxTarget(n.sha256);
     writeFileSync(target, n.buf, { mode: 0o600, flag: "wx" });
@@ -641,9 +657,15 @@ export class Room {
     return { ok: true, message: line };
   }
 
-  /** The waiting note, for the card's text. */
-  waitingNote(): { size: number; sha256: string } | null {
-    return this.note ? { size: this.note.size, sha256: this.note.sha256 } : null;
+  /** A late decision must not save or discard a replacement, even with identical bytes. */
+  waitingNote() {
+    const n = this.note;
+    if (!n) return null;
+    return { size: n.size, sha256: n.sha256, onResolution: (decision: string) => {
+      if (this.note !== n) return;
+      if (decision === "allow-once") n.approved = true;
+      else void this.dropNote();
+    } };
   }
 
   /** Remove the door rule. */
@@ -709,6 +731,8 @@ export class Room {
     if (this.doorTimer) { clearTimeout(this.doorTimer); this.doorTimer = null; }
     await this.closeDoorRule();
     await this.stopListener();
+    if (this.note) { this.note.buf.fill(0); this.note = null; }
+    this.gate = null;
     const r = await this.script("down.sh");
     this.unstageReadableWorkspace();
     const transport = await this.transportLine();

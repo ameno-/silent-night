@@ -5,7 +5,8 @@
 // 3. Replays the same note with every line that mentions I13 removed, which the gate must block.
 // 4. Replays the same note against the corrected pack. The recorded run's pack had the 2025 SALT
 //    cap ($40,000); the 2026 figure is $40,400 (26 U.S.C. 164(b)(7)(A)(ii)), so the gate blocks it.
-// Usage: node tools/check.mjs [NOTE]
+// With a NOTE argument, check only that file against the current pack and demo household.
+import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
@@ -33,6 +34,12 @@ console.log(`1. Issue finder (rules only, no model): ${issues.length} issues`);
 for (const i of issues) console.log(`   ${i.id.padEnd(4)} ${(i.owner ?? i.tag ?? "").padEnd(9)} ${i.title}`);
 
 const sha = createHash("sha256").update(note).digest("hex");
+if (process.argv[2]) {
+  const result = checkNote(note, fixedPack, issues);
+  console.log(`\nCurrent pack, demo household: ${result.passed}/${result.total}, ${result.ok ? "passed" : "blocked"}`);
+  for (const failure of result.failures) console.log(`   FAIL ${failure}`);
+  process.exit(result.ok ? 0 : 1);
+}
 const r = checkNote(note, pack, issues, "");
 console.log(`\n2. Gate on ${path.relative(root, notePath)} (sha256 ${sha.slice(0, 16)}…) with the pack as run: ${r.passed}/${r.total} checks passed`);
 for (const f of r.failures) console.log(`   FAIL ${f}`);
@@ -48,4 +55,23 @@ console.log(`\n4. Same note against the corrected 2026 pack: ${c.passed}/${c.tot
 for (const f of c.failures) console.log(`   FAIL ${f}`);
 console.log("   The recorded run's pack had the 2025 SALT cap ($40,000); 2026 is $40,400. The gate checks the note against the pack, not the law.");
 
-process.exit(r.ok && !b.ok && !c.ok ? 0 : 1);
+const repaired = note.replace("$40,000 (federal.salt_cap.mfj, 2026-12-17)", "$40,400 (federal.salt_cap.mfj, 2026-12-24)");
+const d = checkNote(repaired, fixedPack, issues);
+console.log(`\n5. Update the SALT citation in memory: ${d.passed}/${d.total}, ${d.ok ? "passed" : "blocked"}. The original stays unchanged.`);
+
+const idsOnly = `${lines[0]}\n[CPA][Attorney] ${issues.map(i => i.id).join(" ")}`;
+const e = checkNote(idsOnly, fixedPack, issues);
+const f = checkNote(repaired.replaceAll("[Attorney]", "[CPA]"), fixedPack, issues);
+console.log(`\n6. Coverage controls: bare IDs ${e.passed}/${e.total}; all attorney findings sent to the CPA ${f.passed}/${f.total}.`);
+const changed = repaired.replace("MD estate tax $0 ", "MD estate tax $250,000 ");
+assert.notEqual(changed, repaired);
+const limit = checkNote(changed, fixedPack, issues);
+console.log(`\n7. Limitation: change an uncited estate tax estimate from $0 to $250,000: ${limit.passed}/${limit.total}, ${limit.ok ? "still passes" : "blocked"}.`);
+console.log("   These checks cannot tell whether the advice or the household's dollar amounts are right.");
+
+assert.equal(issues.length, 18);
+assert.deepEqual([r, b, c, d, e, f].map(x => x.passed), [7, 6, 6, 7, 6, 6]);
+assert.match(b.failures.join("\n"), /missing I13\b/);
+assert.match(c.failures.join("\n"), /federal\.salt_cap\.mfj is \$40,400/);
+assert.equal(e.failures.length, issues.length);
+assert.equal(f.failures.length, issues.filter(i => i.owner === "Attorney").length);

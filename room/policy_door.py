@@ -13,6 +13,8 @@ if network is None:
     network = {}
 if not isinstance(network, dict):
     raise SystemExit("network_policies must be a mapping or empty")
+if "door" in network:
+    raise SystemExit("door rule already present; run door-close.sh first")
 network["door"] = {
     "name": "door",
     "endpoints": [{"host": "host.openshell.internal", "port": port, "protocol": "rest",

@@ -6,7 +6,7 @@ export const FIXED_DISCLAIMER =
 
 export type PackItem = { key: string; value: unknown; unit?: string; retrieved?: string };
 export type Pack = { items?: PackItem[] };
-export type ReviewIssue = { id: string; title: string };
+export type ReviewIssue = { id: string; title: string; owner: string };
 export type GateCheck = { ok: boolean; failures: string[] };
 export type GateResult = { ok: boolean; passed: number; total: number; failures: string[]; checks?: GateCheck[] };
 
@@ -154,19 +154,26 @@ export function checkNote(
     }
   }
 
-  // 7. Coverage: every recomputed issue id appears in the note, and no unknown id appears.
+  // 7. Count IDs only on findings addressed to the right professional.
   if (coverageError) {
     failuresByCheck[6]!.push(`Coverage: could not recompute issues.json from the documents: ${coverageError.slice(0, 200)}`);
   } else if (!issues) {
     failuresByCheck[6]!.push("Coverage: issues were not supplied to the gate.");
   } else {
-    const expected = new Map(issues.map((issue) => [issue.id, issue.title]));
-    const cited = new Set(text.match(/\bI\d+\b/g) ?? []);
-    for (const [id, title] of expected) {
-      if (!cited.has(id)) failuresByCheck[6]!.push(`Coverage: missing ${id} (${title}).`);
+    const expected = new Map(issues.map((issue) => [issue.id, issue]));
+    const cited = new Set<string>();
+    for (const line of lines.slice(1)) {
+      const tags = line.match(/^(?:\[(?:CPA|Attorney)\]\s*)+/)?.[0] ?? "";
+      const body = line.slice(tags.length);
+      const hasWords = /\p{L}/u.test(body.replace(/\bI\d+\b/g, ""));
+      for (const id of body.match(/\bI\d+\b/g) ?? []) {
+        const issue = expected.get(id);
+        if (!issue) failuresByCheck[6]!.push(`Coverage: unknown issue id ${id} appears in the note.`);
+        else if (hasWords && tags.includes(`[${issue.owner}]`)) cited.add(id);
+      }
     }
-    for (const id of [...cited].sort()) {
-      if (!expected.has(id)) failuresByCheck[6]!.push(`Coverage: unknown issue id ${id} appears in the note.`);
+    for (const { id, title, owner } of issues) {
+      if (!cited.has(id)) failuresByCheck[6]!.push(`Coverage: missing ${id} (${title}) on a [${owner}] finding with text.`);
     }
   }
 

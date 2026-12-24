@@ -1,4 +1,5 @@
 import { defineFeaturePlugin } from "openclaw/plugin-sdk/feature-plugin";
+import { getToolPluginMetadata } from "openclaw/plugin-sdk/tool-plugin";
 import { contract } from "./contract.js";
 import { startWatching } from "./watch.js";
 import { followDenials, type LocalDenial } from "./local.js";
@@ -271,7 +272,7 @@ const plugin = defineFeaturePlugin({
     // Hold the agent's request for the user's approval, naming program, host and port. The tool only runs once approved.
     api.on("before_tool_call", async (event, ctx) => {
       if (event.toolName === "room_door_request") {
-        return { requireApproval: { title: "Open the room's door for one note, up to 3 minutes?", description: "The room may send one note to this machine and nothing else. The rule is checked by the prover, is bound to python3.12, and closes after one note or 3 minutes.", severity: "warning", allowedDecisions: ["allow-once", "deny"], timeoutMs: 180_000 } };
+        return { requireApproval: { title: "Allow Python to POST a draft to this host?", description: "OpenShell checks the route to /note. The host receives each attempt, including rejected drafts. The plugin requests removal after one accepted note or three minutes.", severity: "warning", allowedDecisions: ["allow-once", "deny"], timeoutMs: 180_000 } };
       }
       if (event.toolName === "room_note_release") {
         const n = room.waitingNote();
@@ -290,9 +291,7 @@ const plugin = defineFeaturePlugin({
             severity: "warning",
             allowedDecisions: ["allow-once", "deny"],
             timeoutMs: 300_000,
-            onResolution: (decision: string) => {
-              if (decision !== "allow-once" && decision !== "allow-always") void room.dropNote();
-            },
+            onResolution: n.onResolution,
           },
         };
       }
@@ -373,11 +372,13 @@ const plugin = defineFeaturePlugin({
           return { message: `The room command failed: ${(e as Error).message.slice(0, 200)}` };
         }
       },
-      room_door_request: async () => {
+      room_door_request: async (_, context) => {
+        if (context.source !== "tool") return { message: "Request the door through the approval card." };
         const opened = await room.openDoor();
         return { message: opened.message };
       },
-      room_note_release: async () => {
+      room_note_release: async (_, context) => {
+        if (context.source !== "tool") return { message: "Request release through the approval card." };
         const released = await room.releaseNote();
         return { message: released.message };
       },
@@ -422,7 +423,7 @@ const props = {
   roomPack: { type: "string", description: "Folder mounted read-only as /sandbox/pack in the room. Default tax-estate-room/pack." },
   roomCalc: { type: "string", description: "Folder mounted read-only as /sandbox/calc in the room. Default tax-estate-room/calc." },
   roomSkills: { type: "string", description: "Colon-separated skill folders copied into the room's workspace. Default the estate-planning and year-end-tax skills." },
-  modelHosting: { type: "string", description: "Where the room's model runs: 'local' (default) or 'hosted'. A hosted model means the prompt text leaves this machine." },
+  modelHosting: { type: "string", enum: ["local", "hosted"], description: "Where the room's model runs: 'local' (default) or 'hosted'. A hosted model means the prompt text leaves this machine." },
 };
 const configSchema = {
   jsonSchema: { type: "object", additionalProperties: false, properties: props },
@@ -441,4 +442,8 @@ const configSchema = {
   },
 };
 Object.defineProperty(plugin, "configSchema", { value: configSchema, enumerable: true });
+// The CLI reads the SDK's metadata snapshot, not the runtime schema above.
+const metadata = getToolPluginMetadata(plugin);
+if (!metadata) throw new Error("Missing Silent Night plugin metadata");
+metadata.configSchema = configSchema.jsonSchema;
 export default plugin;

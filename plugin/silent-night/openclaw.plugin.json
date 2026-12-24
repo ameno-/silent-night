@@ -9,56 +9,57 @@
     "properties": {
       "holdHostCalls": {
         "type": "boolean",
-        "description": "Hold host-side network tools for approval in sandboxed sessions. Off by default."
+        "description": "Hold host-side network tools (github_*, web_*) for approval in sandboxed sessions. Off by default."
       },
       "boundaryFile": {
         "type": "string",
-        "description": "Standing-allowance boundary policy file, outside any agent workspace."
+        "description": "Path to your standing-allowance boundary policy, outside any agent workspace. Requests within it are granted without a card. Unset: every request gets a card."
       },
       "grantMinutes": {
         "type": "integer",
         "minimum": 1,
-        "maximum": 60
+        "maximum": 60,
+        "description": "How long an opened rule lasts. Default 5."
       },
       "roomName": {
         "type": "string",
-        "description": "Name of the sealed room sandbox. Default tax-room."
+        "description": "Name of the sealed room's OpenShell sandbox. Default tax-room."
       },
       "roomIncognito": {
         "type": "boolean",
-        "description": "Use an incognito room session. Off by default until OpenClaw fixes incognito tool continuation."
+        "description": "Use an incognito room session. Off by default: OpenClaw 2026.12.13 aborts incognito tool continuation; switch on once fixed."
       },
       "roomUiPort": {
         "type": "integer",
         "minimum": 1024,
         "maximum": 65535,
-        "description": "Port of the room own Control UI. Default 18790."
+        "description": "Port the room's own Control UI listens on. Default 18790."
       },
       "doorPort": {
         "type": "integer",
         "minimum": 1024,
         "maximum": 65535,
-        "description": "Host loopback port the room door listens on. Default 19002."
+        "description": "Host loopback port the room's door listens on. Default 19002, which is what the room's sender uses."
       },
       "roomDir": {
         "type": "string",
-        "description": "Directory holding the room scripts."
+        "description": "Directory holding the room scripts (up.sh, door-open.sh, events.sh). Default the silent-night repository's room/."
       },
       "roomDocs": {
         "type": "string",
-        "description": "Folder mounted read-only as /sandbox/docs."
+        "description": "Folder mounted read-only as /sandbox/docs in the room. Default tax-estate-room/household."
       },
       "roomPack": {
         "type": "string",
-        "description": "Folder mounted read-only as /sandbox/pack."
+        "description": "Folder mounted read-only as /sandbox/pack in the room. Default tax-estate-room/pack."
       },
       "roomCalc": {
         "type": "string",
-        "description": "Folder mounted read-only as /sandbox/calc."
+        "description": "Folder mounted read-only as /sandbox/calc in the room. Default tax-estate-room/calc."
       },
       "roomSkills": {
         "type": "string",
-        "description": "Colon-separated skill folders for the room workspace."
+        "description": "Colon-separated skill folders copied into the room's workspace. Default the estate-planning and year-end-tax skills."
       },
       "modelHosting": {
         "type": "string",
@@ -66,7 +67,7 @@
           "local",
           "hosted"
         ],
-        "description": "Where the room's model runs. 'local' (default) means a model server on this machine. 'hosted' means the model runs elsewhere: the tools stay in the sealed room, but the prompt text leaves this machine, and the room says so on screen and on the receipt."
+        "description": "Where the room's model runs: 'local' (default) or 'hosted'. A hosted model means the prompt text leaves this machine."
       }
     }
   },

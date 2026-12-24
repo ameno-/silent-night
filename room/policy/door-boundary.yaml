@@ -1,0 +1,12 @@
+# The maximum grant, reviewed separately from the code proposing the change.
+# The host supplies the listener port. The sandbox cannot choose it.
+name: door
+binaries:
+  - path: /usr/bin/python3.12
+endpoints:
+  - host: host.openshell.internal
+    port: 19002
+    protocol: rest
+    enforcement: enforce
+    rules:
+      - allow: {method: POST, path: /note}

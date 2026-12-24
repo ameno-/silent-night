@@ -1,10 +1,22 @@
 # Silent Night
 
-A private room inside OpenClaw for the tax and estate questions you'd never type into a normal chat, sealed by NVIDIA OpenShell.
+**Seven fictional documents, two children, no named guardian.** Silent Night turns a household's year-end paperwork into questions for a CPA and estate attorney. OpenClaw runs the review. NVIDIA OpenShell limits where the agent's tools can connect.
 
-A **Private room** button opens a dedicated room chat with its own look. The household's documents go into an OpenShell tool sandbox that starts with no outbound network permissions. Its working paths are tmpfs, and its container is configured not to swap. You ask questions and get back one short note for your CPA and estate attorney. You approve the door to send a draft to the host: an OpenShell rule lets Python 3.12 POST to one host endpoint, and the plugin removes it after one note is accepted or after three minutes. The host runs seven deterministic checks on format, cited figures and issue IDs, then you approve saving the note to the outbox. The Close button requests sandbox and chat cleanup and shows a closing receipt.
+[Watch the recorded session](https://www.youtube.com/watch?v=N_sv0jNhoYE) · [Read the saved note](examples/run3-note.md) · [Replay the checks](#check-it-in-a-minute-offline)
 
-Built for the [OpenClaw Challenge: Round 2](https://dev.to/challenges/openclaw-2026-12-16). The demo household is fictional. This is a demo: use fictional data until the limits below are fixed.
+The recording uses hosted DeepSeek V4.1 Flash. The test driver clicked both approvals. OpenShell restricts the **tools**; the host gateway and model see the conversation and tool results. Use fictional data only.
+
+## Two decisions in the recorded run
+
+| Room clock | What the plugin reported |
+| --- | --- |
+| 20:30:37 and 20:30:41 | OpenShell refused Python and curl requests to `example.com:443` during a deliberate test. |
+| 20:33:55 | After the first approval, the door opened for Python 3.12 to POST `/note` to the host. |
+| 20:33:59 | The room logged an allowed Python request. |
+| 20:34:05 | The plugin reported the door closed. This was an event, not an independent policy readback. |
+| 20:35:11 | The driver approved saving the 5,251-byte draft to the host outbox. |
+
+The first decision allows a network route, not a particular message. The host receives even rejected drafts. The second decision saves a checked note locally; it never emails the professionals. The current code adds independent policy checks, a removal readback and approval tied to the waiting draft. Those changes postdate the video.
 
 ## Layout
 
@@ -21,7 +33,8 @@ Built for the [OpenClaw Challenge: Round 2](https://dev.to/challenges/openclaw-2
 | `examples/run3-note.md` | The note released in the recorded run. |
 | `examples/run3-figures.json` | The figures pack as the recorded run used it. |
 | `tools/check.mjs` | The offline check. |
-| `room/self-destruct-verify.sh` | The live check of the room's walls, local-model route and timer self-destruct. |
+| `tools/check-door.py` | Offline policy comparisons using the NVIDIA prover. |
+| `room/self-destruct-verify.sh` | Separate, machine-specific Node experiment, not the plugin. |
 | `plugin/tools/` | Run, record and check scripts used for the demo. |
 
 ## Check it in a minute, offline
@@ -35,18 +48,21 @@ node tools/check.mjs
 
 It runs the issue finder on the fictional household (18 issues, no model), replays the note released in the recorded run through the plugin's real gate (7 of 7), then removes the note's lines about one issue and shows the gate blocking it (6 of 7). Finally it replays the note against the corrected pack and the gate blocks it (6 of 7): the recorded run's pack had the 2025 SALT cap ($40,000) instead of the 2026 figure ($40,400, 26 U.S.C. 164(b)(7)). The gate checks the note against the pack, not against the law. `examples/run3-figures.json` is the pack as the run used it.
 
-The live room also needs OpenShell, Docker and a model server. The plugin reads the calculator, finder and documents from `roomCalc` and `roomDocs` (see `plugin/silent-night/openclaw.plugin.json`).
+The replay repairs that citation in memory (7/7), then tries bare IDs and misdirected attorney findings (both 6/7). Try `node tools/check.mjs examples/run3-note.md` to check just that file against the current pack and fictional household. It exits 1 for the stale note. Edit a copy and try again. The gate cannot verify uncited amounts, advice, or whether prose really answers a question.
 
-## The self-destructing room, verified
+## Try changing the permission
 
-`room/self-destruct-verify.sh` checks the room's core on a host with OpenShell, Docker and a local model server. The room's only network rule lets `/opt/node/bin/node` POST to the local model's chat endpoint. A host systemd timer, not a script or a UI, destroys the sandbox. The run on 24 Dec 2026 passed 11 of 11 ([`examples/self-destruct-verify-20261224T041105Z.txt`](examples/self-destruct-verify-20261224T041105Z.txt)):
+Install PyYAML and put [NVIDIA's standalone `openshell-prover` 0.1.12](https://github.com/NVIDIA/OpenShell/releases/tag/v0.1.12) on PATH. No gateway, Docker, GPU or model is needed for this test.
 
-- node reached the local model (Muse Glimmer 1.5, HTTP 200);
-- curl to the same endpoint, node to the model server's `/slots`, and node and curl to example.com and api.openai.com were all refused;
-- the timer destroyed the sandbox 151 s after creation, with no containers left;
-- a planted phrase sent in the prompt had no match afterwards in OpenShell's state, the gateway journal, Docker's container logs, the model server's log, `/dev/shm` or `/tmp`. Swap wasn't searched.
+```sh
+python3 -I tools/check-door.py
+```
 
-This verifies the room's walls, model route and self-destruct. It doesn't run the full OpenClaw room agent inside the sandbox.
+The [proposal](room/policy_door.py) must exceed the closed policy and fit the [independently defined grant](room/policy/door-boundary.yaml). Change only the binary, method, path, host or port and the prover must give a network counterexample. The test covers both base policies. A missing tool or parse error fails the check. This compares permissions, not live traffic, payloads or request counts.
+
+## Separate timer experiment
+
+In a [different run](examples/self-destruct-verify-20261224T041105Z.txt), Node could GET the model list and POST chat requests under the policy. The chat endpoint returned HTTP 200 with no answer text shown. A host timer was set for 150 seconds; the script reported the sandbox absent after 151 seconds. This did not run OpenClaw. The script counts some connection failures as denials and suppresses some search errors. Its score cannot establish enforcement or erasure. It starts a bridge forwarder and requires elevated privileges; it is not an install step.
 
 ## Requirements
 
@@ -57,7 +73,7 @@ Tested on OpenClaw 2026.12.13 with OpenShell and its prover, Docker, SSH, Python
 - The model runs outside the sandbox. OpenClaw sends it the current context on every turn, which can include document excerpts from tool output. Where that goes depends on the endpoint you configure; closing the room doesn't clear the model server's memory, cache or logs.
 - Tool results and the full draft reach OpenClaw on the host before either approval.
 - The plugin copies documents into the agent's host workspace, which can be on disk; cleanup is best effort.
-- The host door listener keeps running after the rule is removed, and release isn't bound to the approved hash.
+- The loopback listener trusts the host. The plugin requests rule removal after one accepted note or three minutes; the rule has no independent expiry if the plugin crashes.
 - The self-destruct timer runs while the room view is open. `/room close` does less cleanup than the Close button.
 - The closing receipt reports events and requested cleanup. It is not proof of erasure.
 - The browser, the gateway and any model proxy run outside the room and can swap to disk.
