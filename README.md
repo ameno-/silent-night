@@ -21,6 +21,7 @@ Built for the [OpenClaw Challenge: Round 2](https://dev.to/challenges/openclaw-2
 | `examples/run3-note.md` | The note released in the recorded run. |
 | `examples/run3-figures.json` | The figures pack as the recorded run used it. |
 | `tools/check.mjs` | The offline check. |
+| `room/self-destruct-verify.sh` | The live check of the room's walls, local-model route and timer self-destruct. |
 | `plugin/tools/` | Run, record and check scripts used for the demo. |
 
 ## Check it in a minute, offline
@@ -35,6 +36,17 @@ node tools/check.mjs
 It runs the issue finder on the fictional household (18 issues, no model), replays the note released in the recorded run through the plugin's real gate (7 of 7), then removes the note's lines about one issue and shows the gate blocking it (6 of 7). Finally it replays the note against the corrected pack and the gate blocks it (6 of 7): the recorded run's pack had the 2025 SALT cap ($40,000) instead of the 2026 figure ($40,400, 26 U.S.C. 164(b)(7)). The gate checks the note against the pack, not against the law. `examples/run3-figures.json` is the pack as the run used it.
 
 The live room also needs OpenShell, Docker and a model server. The plugin reads the calculator, finder and documents from `roomCalc` and `roomDocs` (see `plugin/silent-night/openclaw.plugin.json`).
+
+## The self-destructing room, verified
+
+`room/self-destruct-verify.sh` checks the room's core on a host with OpenShell, Docker and a local model server. The room's only network rule lets `/opt/node/bin/node` POST to the local model's chat endpoint. A host systemd timer, not a script or a UI, destroys the sandbox. The run on 24 Dec 2026 passed 11 of 11 ([`examples/self-destruct-verify-20261224T041105Z.txt`](examples/self-destruct-verify-20261224T041105Z.txt)):
+
+- node reached the local model (Muse Glimmer 1.5, HTTP 200);
+- curl to the same endpoint, node to the model server's `/slots`, and node and curl to example.com and api.openai.com were all refused;
+- the timer destroyed the sandbox 151 s after creation, with no containers left;
+- a planted phrase sent in the prompt had no match afterwards in OpenShell's state, the gateway journal, Docker's container logs, the model server's log, `/dev/shm` or `/tmp`. Swap wasn't searched.
+
+This verifies the room's walls, model route and self-destruct. It doesn't run the full OpenClaw room agent inside the sandbox.
 
 ## Requirements
 

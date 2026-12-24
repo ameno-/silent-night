@@ -1,0 +1,23 @@
+Silent Night self-destruct verification  20261224T041105Z  host ai-lab-2  sandbox sn-sd-041105  ttl 150s
+openshell openshell 0.1.12
+PASS  local model reachable by sandboxes only through 172.17.0.1:18814
+PASS  sandbox sn-sd-041105 Ready: tmpfs /room and /tmp; one rule: node may POST /v1/chat/completions on the local model
+PASS  self-destruct armed: systemd timer sn-selfdestruct-sn-sd-041105 deletes the sandbox at +150s
+PASS  node -> local model chat endpoint: HTTP 200 (muse-glimmer-1.5-q4 |  | 175 prompt tokens)
+PASS  curl -> same chat endpoint (wrong program) refused (000)
+PASS  node -> model server /slots (path not allowed) refused (403)
+PASS  node -> internet (example.com) refused (ERR EACCES)
+PASS  node -> hosted model API (api.openai.com) refused (ERR EACCES)
+PASS  curl -> internet (example.com) refused (000)
+info  OpenShell sandbox log DENIED lines: 6
+info  waiting for the self-destruct timer (no manual delete)...
+PASS  sandbox destroyed by the host timer 151s after creation (scheduled +150s)
+PASS  no containers left for sn-sd-041105
+info  phrase in /home/ameno/.config/openshell: 0 file(s)
+info  phrase in /home/ameno/.local/state/openshell: 0 file(s)
+info  phrase in /dev/shm: 0 file(s)
+info  phrase in /tmp: 0 file(s)
+info  phrase in gateway journal: 0 line(s)
+info  phrase in Docker container logs (all containers): 0 file(s)
+info  phrase in the model server's container log since start: 0 line(s)
+RESULT: 11 passed, 0 failed in 158s.  Written to /srv/openclaw-handoff/sd-verify/result-20261224T041105Z.txt
