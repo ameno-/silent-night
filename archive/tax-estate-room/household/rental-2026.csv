@@ -1,0 +1,13 @@
+month,rent_received,mortgage_interest,mortgage_principal,property_tax,insurance,hoa_dues,repairs_and_maintenance,management_fee,other_expenses,total_deductible_expenses,net_cash_flow,record_status,notes
+2026-01,2150.00,351.46,167.86,0.00,0.00,340.00,0.00,172.00,295.00,1158.46,991.54,posted,"Lease renewed for twelve months at 2,150.00; attorney fee for the new lease 295.00"
+2026-02,2150.00,350.85,168.47,0.00,1360.00,340.00,185.00,172.00,0.00,2407.85,-257.85,posted,"Annual landlord policy 1,360.00; furnace service call 185.00"
+2026-03,2150.00,350.23,169.09,0.00,0.00,340.00,0.00,172.00,0.00,862.23,1287.77,posted,
+2026-04,2150.00,349.62,169.70,0.00,0.00,340.00,260.00,172.00,350.00,1471.62,678.38,posted,Drywall repair in the second bedroom 260.00; preparation of the 2025 rental return 350.00
+2026-05,2150.00,349.00,170.32,0.00,0.00,340.00,95.00,172.00,0.00,956.00,1194.00,posted,Kitchen plumbing call 95.00
+2026-06,2150.00,348.38,170.94,2425.00,0.00,340.00,0.00,172.00,0.00,3285.38,-1135.38,posted,"Montgomery County first installment of property tax 2,425.00, due 2026-06-30"
+2026-07,2150.00,347.75,171.57,0.00,0.00,340.00,410.00,172.00,45.00,1314.75,835.25,posted,Water heater replacement 410.00; lawn service 45.00
+2026-08,2150.00,347.13,172.19,0.00,0.00,340.00,0.00,172.00,0.00,859.13,1290.87,posted,
+2026-09,2150.00,346.50,172.82,0.00,0.00,340.00,125.00,172.00,0.00,983.50,1166.50,posted,Gutter cleaning and a small roof patch 125.00
+2026-10,2150.00,345.87,173.45,0.00,0.00,340.00,0.00,172.00,0.00,857.87,1292.13,posted,
+2026-11,2150.00,345.24,174.08,0.00,0.00,340.00,340.00,172.00,0.00,1197.24,952.76,posted,Hallway carpet replacement 340.00
+2026-12,2150.00,344.60,174.72,2425.00,0.00,340.00,0.00,172.00,0.00,3281.60,-1131.60,estimated,"Montgomery County second installment of property tax 2,425.00, due 2026-12-31; December repairs are not yet known"

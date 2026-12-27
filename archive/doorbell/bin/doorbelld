@@ -1,0 +1,34 @@
+#!/usr/bin/env node
+// doorbelld --room NAME [--stdin | --events-script room/events.sh] [--port 8788] [--door-port 19002]
+//           [--home ~/SilentNight] [--open-seconds 180] [--ffmpeg PATH] [--room-dir ./room]
+// Default: the room is opened later with "doorbell open-room DOCS" (feed starts from the room's creation,
+// "Room open" goes out when up.sh succeeds). --attach: spawn "<room-dir>/events.sh NAME" now for a room that is
+// already up. --stdin: read events from stdin.
+import { spawn } from "node:child_process";
+import { join } from "node:path";
+import { createDaemon } from "../src/daemon.js";
+import { lines } from "../src/sources.js";
+
+const args = process.argv.slice(2);
+const opt = (n, d) => (args.includes(`--${n}`) ? args[args.indexOf(`--${n}`) + 1] : d);
+const room = opt("room");
+if (!room) { console.error("usage: doorbelld --room NAME [--stdin]"); process.exit(2); }
+const o = { room, port: Number(opt("port", 8788)), doorPort: Number(opt("door-port", 19002)) };
+if (opt("open-seconds")) o.openMs = Number(opt("open-seconds")) * 1000;
+if (opt("ffmpeg")) o.ffmpeg = opt("ffmpeg");
+if (opt("home")) o.home = opt("home");
+if (opt("room-dir")) o.roomDir = opt("room-dir");
+const attach = args.includes("--attach"), viaStdin = args.includes("--stdin");
+if (!attach && !viaStdin) o.awaitRoom = true;
+const d = await createDaemon(o);
+console.log(`page: http://127.0.0.1:${d.port}/   token file: ${join(d.home, "api-token")}`);
+
+let source = process.stdin;
+if (!attach && !viaStdin) { process.on("SIGINT", async () => { await d.close(); process.exit(0); }); await new Promise(() => {}); }
+if (attach) {
+  const script = opt("events-script", join(o.roomDir ?? new URL("../room", import.meta.url).pathname, "events.sh"));
+  source = spawn(script, [room], { stdio: ["ignore", "pipe", "ignore"] }).stdout;
+}
+for await (const e of lines(source)) d.ingest(e);
+console.log("event source closed; daemon stays up until close_room or SIGINT");
+process.on("SIGINT", async () => { await d.close(); process.exit(0); });

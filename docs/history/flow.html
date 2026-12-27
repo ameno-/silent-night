@@ -1,0 +1,61 @@
+<div class="ui-header">
+	<p class="ui-title">One checked note is the only thing that leaves the sandbox, and only after you approve it twice</p>
+	<p class="ui-sub">Blue is the note's way out. Dashed is refused. Prompts go from OpenClaw to the model, not through the sandbox.</p>
+</div>
+<svg id="flow" width="100%" role="img" aria-label="You use the private room screen in OpenClaw. OpenClaw sends prompts to the model and tool calls to the OpenShell sandbox. The sandbox cannot reach the internet. One note passes the door, then seven checks, then your release, into your outbox."></svg>
+<style>
+	#flow { display: block; overflow: visible; }
+	#flow text { font-size: 12px; fill: var(--foreground); }
+	#flow text.sub, #flow text.edge { font-size: 11px; fill: var(--muted-foreground); }
+	#flow text.edge { paint-order: stroke; stroke: var(--background); stroke-width: 4px; }
+</style>
+<script>
+{
+	const W = 136, H = 46
+	const nodes = {
+		you: ['You', 'private room screen'],
+		gw: ['OpenClaw', 'runs the room agent'],
+		model: ['Model', 'local, or hosted'],
+		box: ['OpenShell sandbox', 'papers and tools'],
+		net: ['Internet', 'refused and logged'],
+		gate: ['7 checks', 'fixed rules, no model'],
+		out: ['Your outbox', 'one released note'],
+	}
+	const svg = document.getElementById('flow')
+	function draw() {
+		const w = svg.getBoundingClientRect().width
+		if (!w) return
+		const wide = w >= 720
+		let p, h, e
+		if (wide) {
+			const s = (w - W) / 4
+			p = { you: [0, 0], gw: [s, 0], box: [2 * s, 0], gate: [3 * s, 0], out: [4 * s, 0], model: [s, 110], net: [2 * s, 110] }
+			h = 110 + H + 4
+			const m = H / 2
+			const hz = (a, b) => [`M${p[a][0] + W},${m}H${p[b][0] - 2}`, (p[a][0] + W + p[b][0]) / 2, H + 16, 'middle']
+			const vt = (a, b) => [`M${p[a][0] + W / 2},${H}V${p[b][1] - 2}`, p[a][0] + W / 2 + 8, (H + 110) / 2 + 10, 'start']
+			e = [[...hz('you', 'gw'), '', 0], [...hz('gw', 'box'), 'tool calls', 0], [...hz('box', 'gate'), 'door: you approve', 1], [...hz('gate', 'out'), 'release: you approve', 1], [...vt('gw', 'model'), 'prompts', 0], [...vt('box', 'net'), 'blocked', 2]]
+		} else {
+			const r = Math.max(W + 44, w - W), g = 84
+			p = { you: [0, 0], gw: [0, g], box: [0, 2 * g], gate: [0, 3 * g], out: [0, 4 * g], model: [r, g], net: [r, 2 * g] }
+			h = 4 * g + H + 4
+			const vt = (a, b) => [`M${W / 2},${p[a][1] + H}V${p[b][1] - 2}`, W / 2 + 8, (p[a][1] + H + p[b][1]) / 2 + 4, 'start']
+			const hz = (a, b) => [`M${W},${p[a][1] + H / 2}H${p[b][0] - 2}`, (W + p[b][0]) / 2, p[a][1] + H / 2 - 7, 'middle']
+			e = [[...vt('you', 'gw'), '', 0], [...vt('gw', 'box'), 'tool calls', 0], [...vt('box', 'gate'), 'door: you approve', 1], [...vt('gate', 'out'), 'release: you approve', 1], [...hz('gw', 'model'), 'prompts', 0], [...hz('box', 'net'), 'blocked', 2]]
+		}
+		svg.setAttribute('height', h)
+		svg.setAttribute('viewBox', `0 0 ${w} ${h}`)
+		const col = ['var(--muted-foreground)', 'var(--chart-1)', 'var(--muted-foreground)']
+		let s = '<defs>' + [0, 1].map((k) => `<marker id="a${k}" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L6,3L0,6z" fill="${col[k]}"/></marker>`).join('') + '</defs>'
+		for (const [d, , , , , k] of e) s += `<path d="${d}" fill="none" stroke="${col[k]}" stroke-width="${k === 1 ? 2 : 1.25}" ${k === 2 ? 'stroke-dasharray="4 4"' : ''} marker-end="url(#a${k === 1 ? 1 : 0})"/>`
+		for (const [id, [x, y]] of Object.entries(p)) {
+			const sealed = id === 'box'
+			s += `<rect x="${x + 1}" y="${y + 1}" width="${W - 2}" height="${H - 2}" rx="6" fill="${sealed ? 'var(--muted)' : 'var(--background)'}" stroke="${sealed ? 'var(--foreground)' : 'var(--border)'}" stroke-width="${sealed ? 1.5 : 1}" ${id === 'net' ? 'stroke-dasharray="4 4"' : ''}/><text x="${x + 10}" y="${y + 19}">${nodes[id][0]}</text><text class="sub" x="${x + 10}" y="${y + 35}">${nodes[id][1]}</text>`
+		}
+		for (const [, x, y, a, t] of e) if (t) s += `<text class="edge" x="${x}" y="${y}" text-anchor="${a}">${t}</text>`
+		svg.innerHTML = s
+	}
+	new ResizeObserver(draw).observe(svg)
+	draw()
+}
+</script>

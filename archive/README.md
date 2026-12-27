@@ -1,0 +1,10 @@
+# Historical inputs only
+
+Use [the handoff](../docs/handoff.md) for the current plugin. These files preserve the work before the single-repository release. Do not load the historical agent configurations or execute the machine-specific jobs as installation instructions.
+
+- `doorbell/` is the recovered pre-recording source tree, including the sound generator, daemon, optional Telegram transport, browser page, fictional Hollis demo, test doubles, and the earlier plugin. The added sound samples and second rough cut show the retired direction. Its install scripts assume tools and relative paths from that period.
+- `tax-estate-room/` combines the separately recovered clean-room skills, original reference pack, calculator and household. The calculator and household match the top-level copies. Its pack matches `examples/run3-figures.json`, including the old SALT cap. See `../docs/history/WALKTHROUGH.md` for the original four questions.
+- `recording/` contains the V7 launch block and four inputs whose original digests matched that block. Private endpoints were replaced before archiving. The Silent Night patch passes `git apply --check --directory=archive/doorbell archive/recording/silent-night.patch` from the project root. The tax patch expects a later revision of the two skill entry points than the recovered clean-room snapshot. It does **not** apply cleanly. Neither original machine Git database was available. The shipped implementation is at the repository root.
+- `experiments/` preserves the early carol variant, two read-only OpenClaw responses and the CLI harness that used a transient model forwarder and local profile. The profile is deliberately excluded. `openclaw-turn.sh.txt` was an unfinished alternative to `room/self-destruct-verify.sh`; no result came from that alternative.
+
+The storyboard, concept screenshots and historical plans describe different versions. In particular, the word “destruction” on a screen does not prove deletion. See the current README for the observed limits.

@@ -1,0 +1,44 @@
+#!/usr/bin/env node
+// doorbell open-room DOCS_DIR | open-door | release-note SHA256 | refuse-note SHA256 | close-room | status
+// Talks to the daemon on 127.0.0.1 with the token from ~/SilentNight/api-token.
+// Options: --port 8788  --home ~/SilentNight
+import { readFileSync } from "node:fs";
+import { homedir } from "node:os";
+import { join, resolve } from "node:path";
+import { existsSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { verifyReceipt } from "../src/receipt.js";
+import { summarize } from "../src/summary.js";
+
+const args = process.argv.slice(2);
+const opt = (n, d) => (args.includes(`--${n}`) ? args.splice(args.indexOf(`--${n}`), 2)[1] : d);
+const port = opt("port", "8788");
+const home = opt("home", join(homedir(), "SilentNight"));
+const [cmd, sha256] = args;
+if (cmd === "verify") {
+  // doorbell verify <receipt directory>: does the hash check, and what the receipt says in plain words
+  const dir = sha256 ?? "";
+  const meta = join(dir, "receipt.json"), score = join(dir, "receipt.score.json");
+  if (!existsSync(meta) || !existsSync(score)) { console.error("FAILED: no receipt.json and receipt.score.json in " + dir); process.exit(1); }
+  try {
+    const m = JSON.parse(readFileSync(meta, "utf8"));
+    const expected = m.sha256, text = readFileSync(score, "utf8");
+    const fileHash = createHash("sha256").update(text).digest("hex");
+    if (m.scoreSha256 && m.scoreSha256 !== fileHash) { console.error("FAILED: the score file was changed after the receipt was written."); process.exit(1); }
+    const v = verifyReceipt(text, expected);
+    if (!v.ok) { console.error(`FAILED: the score does not match its hash.\n  receipt says ${expected}\n  score decodes to ${v.hash}`); process.exit(1); }
+    console.log(`OK: the score decodes to the recorded hash ${v.hash}\n${summarize(v.tuples)}`);
+    process.exit(0);
+  } catch (e) { console.error("FAILED: the score cannot be read (" + e.constructor.name + ")"); process.exit(1); }
+}
+const verbs = { "open-door": "open_door", "release-note": "release_note", "refuse-note": "refuse_note", "close-room": "close_room", "open-room": "open_room", status: "status" };
+if (!verbs[cmd]) { console.error("usage: doorbell verify DIR | open-room DOCS_DIR | open-door|release-note SHA|refuse-note SHA|close-room|status"); process.exit(2); }
+const token = readFileSync(join(home, "api-token"), "utf8").trim();
+const get = cmd === "status";
+const res = await fetch(`http://127.0.0.1:${port}/api/${verbs[cmd]}`, {
+  method: get ? "GET" : "POST",
+  headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+  body: get ? undefined : JSON.stringify(cmd === "open-room" ? { docs: sha256 && resolve(sha256) } : { sha256 }),
+});
+console.log(JSON.stringify(await res.json()));
+process.exit(res.ok ? 0 : 1);

@@ -1,0 +1,43 @@
+date,description,amount,balance
+2026-09-01,Rent - Quillfeather Lane landlord,-1450.00,2400.00
+2026-09-03,Grocery - Fieldmarket,-112.35,2287.65
+2026-09-05,Pharmacy - Lanternside,-23.80,2263.85
+2026-09-07,Fuel - Corvane Gas,-48.60,2215.25
+2026-09-10,Electric - Oakmere Power,-96.40,2118.85
+2026-09-12,Grocery - Fieldmarket,-98.20,2020.65
+2026-09-14,Deposit - Hollis payroll (D. Hollis),2210.00,4230.65
+2026-09-15,Internet - Wrenlink,-59.99,4170.66
+2026-09-17,Grocery - Fieldmarket,-134.75,4035.91
+2026-09-19,Phone - Tallowfield Mobile,-72.00,3963.91
+2026-09-21,Fuel - Corvane Gas,-51.10,3912.81
+2026-09-24,Grocery - Fieldmarket,-87.45,3825.36
+2026-09-28,Deposit - Hollis payroll (D. Hollis),2210.00,6035.36
+2026-09-29,Deposit - Hollis part-time (M. Hollis),640.00,6675.36
+2026-10-01,Rent - Quillfeather Lane landlord,-1450.00,5225.36
+2026-10-03,Grocery - Fieldmarket,-112.35,5113.01
+2026-10-05,Pharmacy - Lanternside,-23.80,5089.21
+2026-10-07,Fuel - Corvane Gas,-48.60,5040.61
+2026-10-10,Electric - Oakmere Power,-96.40,4944.21
+2026-10-12,Grocery - Fieldmarket,-98.20,4846.01
+2026-10-14,Deposit - Hollis payroll (D. Hollis),2210.00,7056.01
+2026-10-15,Internet - Wrenlink,-59.99,6996.02
+2026-10-17,Grocery - Fieldmarket,-134.75,6861.27
+2026-10-19,Phone - Tallowfield Mobile,-72.00,6789.27
+2026-10-21,Fuel - Corvane Gas,-51.10,6738.17
+2026-10-24,Grocery - Fieldmarket,-87.45,6650.72
+2026-10-28,Deposit - Hollis payroll (D. Hollis),2210.00,8860.72
+2026-10-30,Deposit - Hollis part-time (M. Hollis),640.00,9500.72
+2026-11-01,Rent - Quillfeather Lane landlord,-1450.00,8050.72
+2026-11-03,Grocery - Fieldmarket,-112.35,7938.37
+2026-11-05,Pharmacy - Lanternside,-23.80,7914.57
+2026-11-07,Fuel - Corvane Gas,-48.60,7865.97
+2026-11-10,Electric - Oakmere Power,-118.15,7747.82
+2026-11-12,Grocery - Fieldmarket,-98.20,7649.62
+2026-11-14,Deposit - Hollis payroll (D. Hollis),2210.00,9859.62
+2026-11-15,Internet - Wrenlink,-59.99,9799.63
+2026-11-17,Grocery - Fieldmarket,-134.75,9664.88
+2026-11-19,Phone - Tallowfield Mobile,-72.00,9592.88
+2026-11-21,Fuel - Corvane Gas,-51.10,9541.78
+2026-11-24,Grocery - Fieldmarket,-87.45,9454.33
+2026-11-28,Deposit - Hollis payroll (D. Hollis),2210.00,11664.33
+2026-11-29,Deposit - Hollis part-time (M. Hollis),640.00,12304.33

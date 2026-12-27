@@ -1,0 +1,49 @@
+# Silent Night standing allowance (example). Keep the real file OUTSIDE any agent workspace, e.g. ~/.openclaw/policies/standing.yaml.
+# It is a boundary: the plugin grants a requested destination with no card only when the session's policy plus that
+# one rule stays within this file, as judged by openshell-prover. Anything else gets a card.
+# Keep the first five sections identical to your sandbox policy; only network_policies is the allowance.
+version: 1
+filesystem_policy:
+  include_workdir: true
+  read_only: [/usr, /lib, /proc, /dev/urandom, /app, /etc, /var/log]
+  read_write: [/sandbox, /tmp, /dev/null]
+landlock:
+  compatibility: best_effort
+process:
+  run_as_user: sandbox
+  run_as_group: sandbox
+network_policies:
+  code_hosts_git:
+    name: code_hosts_git
+    endpoints:
+      - { host: github.com, port: 443 }
+      - { host: gitlab.com, port: 443 }
+      - { host: codeberg.org, port: 443 }
+      - { host: codeload.github.com, port: 443 }
+      - { host: raw.githubusercontent.com, port: 443 }
+      - { host: objects.githubusercontent.com, port: 443 }
+    binaries:
+      - { path: /usr/bin/git }
+      - { path: /usr/lib/git-core/git-remote-http }
+      - { path: /usr/lib/git-core/git-remote-https }
+      - { path: /usr/bin/curl }
+      - { path: /usr/bin/wget }
+  package_registries:
+    name: package_registries
+    endpoints:
+      - { host: pypi.org, port: 443 }
+      - { host: files.pythonhosted.org, port: 443 }
+      - { host: registry.npmjs.org, port: 443 }
+      - { host: crates.io, port: 443 }
+      - { host: static.crates.io, port: 443 }
+    binaries:
+      - { path: /usr/bin/pip }
+      - { path: /usr/bin/pip3 }
+      - { path: /usr/local/bin/pip }
+      - { path: /usr/local/bin/pip3 }
+      - { path: /usr/bin/python3 }
+      - { path: /usr/bin/python3.12 }
+      - { path: /usr/local/bin/python3 }
+      - { path: /usr/bin/npm }
+      - { path: /usr/bin/node }
+      - { path: /usr/bin/curl }

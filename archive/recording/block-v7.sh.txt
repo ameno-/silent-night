@@ -1,0 +1,57 @@
+( set -euo pipefail
+[ "$(loginctl show-user ameno -p Linger --value)" = yes ] || { echo "STOP: linger is off for ameno; not enabling it"; exit 1; }
+[ ! -e /srv/openclaw-handoff/run3 ] || { echo "STOP: /srv/openclaw-handoff/run3 already exists"; exit 1; }
+systemctl --user reset-failed openclaw-demo 2>/dev/null || true
+H=/path/to/recording-inputs
+P=$HOME/dev/openclaw-challenge/video-patches-6
+CAP=1048576
+mkdir -p "$P"; chmod 700 "$P"
+for f in silent-night.patch tax-estate-room.patch ai_lab_run.sh prep_video_copy.sh; do
+  sudo -u amp head -c $((CAP + 1)) -- "$H/$f" > "$P/$f"
+  [ "$(stat -c %s "$P/$f")" -le "$CAP" ] || { echo "STOP: $f is over 1 MiB"; exit 1; }
+done
+(cd "$P" && sha256sum -c <<'EOF'
+4a2f02e89efa706b44e876a5bc7db7cd6224241956f8a786fcb145200adb6dd1  silent-night.patch
+47deeff49766f459d507deff26509335c9dd204068cdcb59c9254dd26737a6c6  tax-estate-room.patch
+ef56dc0d84c3c069f027808e92448a33a298e4d62d4d26797d2ef81506b3d12d  ai_lab_run.sh
+ed6a9ce70db22fdf1e97ac936ecbcf5d483fd801a5751981930f4bb9e5acf82f  prep_video_copy.sh
+EOF
+)
+chmod +x "$P"/*.sh
+PATCH_DIR="$P" bash "$P/prep_video_copy.sh" --force
+echo "ef56dc0d84c3c069f027808e92448a33a298e4d62d4d26797d2ef81506b3d12d  $HOME/dev/openclaw-challenge/video/silent-night/plugin/tools/ai_lab_run.sh" | sha256sum -c
+sudo install -d -m 0700 -o ameno -g ameno /srv/openclaw-handoff
+sudo chown ameno:ameno /srv/openclaw-handoff; sudo chmod 0700 /srv/openclaw-handoff
+cat > "$P/run-and-release.sh" <<'JOB'
+#!/bin/bash
+set -uo pipefail
+D=/srv/openclaw-handoff
+OUT=$D/run3
+KEYF=$HOME/.openclaw/silent-night-video.env
+"$HOME/dev/openclaw-challenge/video/silent-night/plugin/tools/ai_lab_run.sh" --sequence --export "$OUT" &
+pid=$!
+trap 'kill -TERM "$pid" 2>/dev/null' TERM INT HUP
+wait "$pid"; rc=$?
+while kill -0 "$pid" 2>/dev/null; do wait "$pid"; rc=$?; done
+trap - TERM INT HUP
+echo "run exit $rc"
+echo "key scan: plain-text search for the exact key value and the sk-magpie prefix"
+grep -q '^MAGPIE_API_KEY=.' "$KEYF" || { echo "SCAN FAILED: key file unreadable; results stay closed"; exit 4; }
+[ -d "$OUT" ] || { echo "no export folder; results stay closed"; exit 4; }
+grep -rlaF -e 'sk-magpie' -f <(sed -n 's/^MAGPIE_API_KEY=//p' "$KEYF" | tr -d "\"'") -- "$OUT"; g=$?
+if [ "$g" -eq 1 ]; then
+  sudo -n chgrp -R amp "$D" && sudo -n chmod 2750 "$D" && chmod -R g+rX,o-rwx "$OUT" \
+    && echo "SCAN CLEAN: results opened to amp" || { echo "release failed; results stay closed"; exit 4; }
+elif [ "$g" -eq 0 ]; then
+  echo "SCAN FOUND KEY MATERIAL in the files listed above; results stay closed"; exit 5
+else
+  echo "SCAN ERROR ($g); results stay closed"; exit 4
+fi
+exit "$rc"
+JOB
+chmod 700 "$P/run-and-release.sh"
+systemd-run --user --unit=openclaw-demo \
+  -p RuntimeMaxSec=45min -p TimeoutStopSec=300 -p KillMode=mixed \
+  /bin/bash "$P/run-and-release.sh"
+echo "started; follow with: journalctl --user -u openclaw-demo -f"
+)

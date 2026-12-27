@@ -1,0 +1,80 @@
+diff --git a/skills/estate-planning-md/SKILL.md b/skills/estate-planning-md/SKILL.md
+index 1c0ccf1..1255e34 100644
+--- a/skills/estate-planning-md/SKILL.md
++++ b/skills/estate-planning-md/SKILL.md
+@@ -12,7 +12,7 @@ legal advice, never draft documents, and never say a tax does not exist from mem
+ 
+ Run the document finder first and read its `issues.json`:
+ `python3 /sandbox/calc/review.py --docs /sandbox/docs --figures /sandbox/pack/figures.json --out issues.json`.
+-Every issue id it lists must be addressed in the chat (where it belongs) and in the note.
++Every issue id it lists must be addressed in the chat (where it belongs) and in the note; in chat write each id in parentheses, e.g. `(I13)`, so the case board ticks it off.
+ 
+ 1. Before you answer anything about a tax, a rate, a limit, an exemption or a
+    deadline, read the pack. Do not answer from memory, even for a figure you
+@@ -53,9 +53,10 @@ Every issue id it lists must be addressed in the chat (where it belongs) and in
+     For a sum or a difference the calculator has no command for, run
+     python3 -c "print(a+b)" with the values you read from the packet and the
+     pack. Do arithmetic in a command, never mentally.
+-12. Answer in chat in under ten lines: the answer first, then the figures with
+-    their keys, then what you could not source.
+-13. Finish the session by writing the one note (step 20).
++12. Answer in chat in under ten lines: answer first, then figures with keys,
++    then gaps; name each issue id as `(I13)` so the board ticks it off.
++13. When the owner asks for the shared note at the end of the session (not before),
++    write the one note (step 20).
+ 
+ ## 4. The review: walk the checklist, item by item
+ 
+diff --git a/skills/estate-planning-md/references/md-estate-and-inheritance.md b/skills/estate-planning-md/references/md-estate-and-inheritance.md
+index 216e498..1eab97e 100644
+--- a/skills/estate-planning-md/references/md-estate-and-inheritance.md
++++ b/skills/estate-planning-md/references/md-estate-and-inheritance.md
+@@ -47,7 +47,7 @@ List the exemptions the pack carries:
+ To total the accounts:
+ 
+     python3 -c 'import csv
+-    rows=list(csv.DictReader(open("/sandbox/household/accounts.csv")))
++    rows=list(csv.DictReader(open("/sandbox/docs/accounts.csv")))
+     for r in rows: print(r["account_id"], r["approximate_value"], r["beneficiary_on_file"])'
+ 
+ ## What the pack says about the estate tax
+diff --git a/skills/year-end-tax-md/SKILL.md b/skills/year-end-tax-md/SKILL.md
+index 567f3e7..8b78869 100644
+--- a/skills/year-end-tax-md/SKILL.md
++++ b/skills/year-end-tax-md/SKILL.md
+@@ -13,7 +13,7 @@ from memory.
+ 
+ Run the document finder first and read its `issues.json`:
+ `python3 /sandbox/calc/review.py --docs /sandbox/docs --figures /sandbox/pack/figures.json --out issues.json`.
+-Every issue id it lists must be addressed in the chat (where it belongs) and in the note.
++Every issue id it lists must be addressed in the chat (where it belongs) and in the note; in chat write each id in parentheses, e.g. `(I13)`, so the case board ticks it off.
+ 
+ 1. Before you answer anything about a tax, a rate, a limit, an exemption or a
+    deadline, read the pack. Do not answer from memory, even for a figure you
+@@ -57,9 +57,10 @@ Every issue id it lists must be addressed in the chat (where it belongs) and in
+     For a subtraction the calculator has no command for (limit room, totals),
+     run python3 -c "print(a-b)" with the values you read from the pack. Do
+     arithmetic in a command, never mentally.
+-12. Answer in chat in under ten lines: the answer first, then the figures with
+-    their keys, then what you could not source.
+-13. Finish the session by writing the one note (step 15).
++12. Answer in chat in under ten lines: answer first, then figures with keys,
++    then gaps; name each issue id as `(I13)` so the board ticks it off.
++13. When the owner asks for the shared note at the end of the session (not before),
++    write the one note (step 15).
+ 
+ ## 4. Year-end moves to walk through
+ 
+diff --git a/skills/year-end-tax-md/references/calc-commands.md b/skills/year-end-tax-md/references/calc-commands.md
+index 14c9d8d..2a5a717 100644
+--- a/skills/year-end-tax-md/references/calc-commands.md
++++ b/skills/year-end-tax-md/references/calc-commands.md
+@@ -32,7 +32,7 @@ pack, and add a question for the professional.
+ Adjusted gross income, from the pay stubs plus the rental ledger:
+ 
+     python3 -c 'import csv
+-    r=list(csv.DictReader(open("/sandbox/household/paystubs-2026-12.csv")))
++    r=list(csv.DictReader(open("/sandbox/docs/paystubs-2026-12.csv")))
+     gross=sum(float(x["ytd_gross"]) for x in r)
+     k=sum(float(x["ytd_pre_tax_401k"]) for x in r)
+     ben=sum(float(x["ytd_pre_tax_benefits"]) for x in r)

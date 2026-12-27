@@ -1,0 +1,56 @@
+<!doctype html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Silent Night: the doorbell</title>
+<style>
+  body { margin: 0; height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; background: #0d1321; color: #e8e6df; font: 18px/1.4 Georgia, serif; overflow: hidden; }
+  main { width: 580px; text-align: center; }
+  h1 { font-weight: normal; letter-spacing: .05em; font-size: 26px; margin: 0; }
+  button { font: inherit; font-size: 16px; padding: .4rem 1.3rem; border-radius: 2rem; border: 1px solid #c9b37e; background: transparent; color: #c9b37e; cursor: pointer; margin: 6px 0; }
+  button:hover { background: #c9b37e; color: #0d1321; }
+  #state { margin: 2px 0 6px; font-size: 22px; min-height: 30px; }
+  .ok { color: #9fd3a8; } .knock { color: #ff8a7a; } .wait { color: #e6c98a; }
+  p.help { color: #8a93a6; font-size: 13px; margin: 2px 0 0; }
+  #events { list-style: none; margin: 0; padding: 0; font-size: 18px; height: 130px; overflow: hidden; }
+  #events li { height: 26px; color: #c9ccd6; }
+  #events li:nth-child(2) { opacity: .8; } #events li:nth-child(3) { opacity: .6; } #events li:nth-child(4) { opacity: .45; } #events li:nth-child(5) { opacity: .3; }
+  #events li.k { color: #ff8a7a; }
+  #counts { font-size: 15px; color: #8a93a6; margin-top: 6px; }
+  svg { width: 340px; height: 340px; flex: none; }
+  .wall { stroke: #4f7a62; stroke-width: 8; stroke-linecap: round; fill: none; transition: stroke 1.6s ease-out; }
+  .wall.hit { stroke: #ff8a7a; transition: stroke .15s; }
+  #leaf { stroke: #8a7a55; stroke-width: 6; stroke-linecap: round; transition: transform .9s ease-in-out, stroke .9s; transform-origin: 80px 190px; }
+  [data-door="open"] #leaf { transform: rotate(-72deg); stroke: #e6c98a; }
+  #spill { fill: #e6c98a; opacity: 0; transition: opacity .9s; }
+  [data-door="open"] #spill { opacity: .35; }
+  #dim { fill: #05070d; opacity: 0; transition: opacity 1s; }
+  [data-waiting="1"] #dim { opacity: .6; }
+  #note { fill: #e6c98a; opacity: 0; transition: opacity 1s; }
+  [data-waiting="1"] #note { opacity: .95; }
+  [data-over="1"] .wall { stroke: #4a5160; }
+</style>
+
+<main>
+  <h1>Silent Night</h1>
+  <p class="help">While the room is sealed you hear the carol: all is well.<br />When something tries to leave, the carol breaks and you hear knocks.</p>
+  <button id="start">Turn on the sound</button>
+</main>
+<svg id="room" viewBox="0 0 220 220" data-door="closed" data-waiting="0" data-over="0" data-wall="" role="img" aria-label="A sealed room with four walls and a door">
+  <rect x="30" y="30" width="160" height="160" fill="#131b30" />
+  <polygon id="spill" points="80,190 130,190 150,150 60,150" />
+  <circle cx="110" cy="105" r="5" fill="#e6c98a" opacity=".85" />
+  <rect id="dim" x="30" y="30" width="160" height="160" />
+  <rect id="note" x="99" y="96" width="22" height="15" rx="2" />
+  <line class="wall" id="w-top" x1="30" y1="30" x2="190" y2="30" />
+  <line class="wall" id="w-right" x1="190" y1="30" x2="190" y2="190" />
+  <line class="wall" id="w-left" x1="30" y1="30" x2="30" y2="190" />
+  <line class="wall" id="w-bottom" x1="30" y1="190" x2="80" y2="190" />
+  <line class="wall" id="w-bottom2" x1="130" y1="190" x2="190" y2="190" />
+  <line id="leaf" x1="80" y1="190" x2="130" y2="190" />
+</svg>
+<main>
+  <div id="state"></div>
+  <ul id="events"><li>Room sealed.</li></ul>
+  <div id="counts"></div>
+</main>
+<script type="module" src="/app.js"></script>

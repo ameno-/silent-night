@@ -1,0 +1,218 @@
+#!/bin/bash
+# Verify the self-destructing room on the host that runs OpenShell, Docker and a local model server.
+# One run, one sandbox:
+#  - The room: tmpfs /room and /tmp, container swap off, and ONE network rule: /opt/node/bin/node may
+#    GET /v1/models and POST /v1/chat/completions on the local model server. Nothing else.
+#  - A real OpenClaw agent turn runs INSIDE the room (openclaw agent --local, HOME=/room): it reads a
+#    fictional household document and answers a question about it, using the local model.
+#  - Refusals: each probe must leave an OpenShell DENIED line naming its program, or an OpenShell
+#    policy_denied body. Anything else is FAIL (inconclusive), not PASS.
+#  - Self-destruct: a host systemd timer runs `openshell sandbox delete`; its exit status is checked.
+#  - A planted phrase is in the agent's message. Positive control: it is found in the room's own
+#    session files before deletion. After deletion it is searched for on the host (counts and paths).
+# Setup steps print SETUP; only checks print PASS/FAIL. The phrase is never on a command line.
+# Needs: Docker, OpenShell (tested 0.1.12), the silent-night/room:1 image, passwordless sudo,
+# a user systemd instance, a local OpenAI-compatible model server on 127.0.0.1.
+# Usage: bash room/self-destruct-verify.sh      (env: SN_TTL=240 SN_MODEL_PORT=8814 SN_MODEL=muse-glimmer-1.5-q4)
+set -u
+TTL=${SN_TTL:-240}; MPORT=${SN_MODEL_PORT:-8814}; MODEL=${SN_MODEL:-muse-glimmer-1.5-q4}
+FWD_ADDR=172.17.0.1; FWD_PORT=18814; IMAGE=silent-night/room:1; MEM=4g
+DOC_URL=https://raw.githubusercontent.com/ameno-/silent-night/eb4c127/household/estate-documents.md
+DOC_SHA=5cbc72b015ef8a5c1e4623fe6c076ad52e53fa164bde5cf06fe5742e4878c7a8
+TS=$(date -u +%Y%m%dT%H%M%SZ); NAME="sn-sd-$(date -u +%H%M%S)"; UNIT="sn-selfdestruct-$NAME"
+OUT=/srv/openclaw-handoff/sd-verify; mkdir -p "$OUT" 2>/dev/null || OUT=$HOME; RES="$OUT/result-$TS.txt"
+W=/dev/shm/sn-sdv-$TS; umask 077; mkdir -p "$W"
+CANARY="SNSD$(head -c 12 /dev/urandom | od -An -tx1 | tr -d ' \n')"
+START=$(date +%s); pass=0; fail=0; FWD_PID=""; CREATE_PID=""
+say(){ echo "$*" | tee -a "$RES"; }
+setup(){ say "SETUP $*"; }
+ok(){ say "PASS  $*"; pass=$((pass+1)); }
+bad(){ say "FAIL  $*"; fail=$((fail+1)); }
+OS=$(command -v openshell) || { echo "STOP: openshell not on PATH"; exit 1; }
+# 0 = listed, 1 = not listed, 2 = could not ask
+listed(){ local o; o=$("$OS" sandbox list 2>&1) || return 2; printf '%s\n' "$o" | awk -v n="$NAME" '$1==n{f=1} END{exit !f}'; }
+cleanup(){
+  systemctl --user stop "$UNIT.timer" >/dev/null 2>&1; systemctl --user stop "$UNIT.service" >/dev/null 2>&1
+  listed && "$OS" sandbox delete "$NAME" >/dev/null 2>&1
+  [ -n "$CREATE_PID" ] && kill "$CREATE_PID" 2>/dev/null
+  [ -n "$FWD_PID" ] && kill "$FWD_PID" 2>/dev/null
+  rm -rf "$W"; chmod 644 "$RES" 2>/dev/null
+}
+stop(){ say "STOP: $*"; cleanup; exit 1; }
+trap 'stop "interrupted"' INT TERM
+: >"$RES"; say "Silent Night self-destruct verification  $TS  host $(hostname)  sandbox $NAME  ttl ${TTL}s"
+say "openshell $("$OS" --version 2>&1 | head -1)  linger=$(loginctl show-user "$USER" -p Linger --value 2>/dev/null)"
+
+# preflight
+docker info >/dev/null 2>&1 || stop "cannot reach Docker"
+for i in 1 2 3 4 5; do "$OS" status 2>/dev/null | grep -q Connected && break; sleep 2; done
+"$OS" status 2>/dev/null | grep -q Connected || stop "OpenShell gateway not connected"
+[ -f /home/example/gpu-commissioning/gpu-job.json ] && [ "${SN_FORCE:-0}" != 1 ] && stop "gpu-job.json exists (a GPU booking may be active); rerun with SN_FORCE=1 if it is free"
+curl -s -m 5 "http://127.0.0.1:$MPORT/health" | grep -q ok || stop "local model server not healthy on 127.0.0.1:$MPORT (not starting it)"
+docker image inspect "$IMAGE" >/dev/null 2>&1 || stop "image $IMAGE missing (build it with room/up.sh once)"
+ss -ltn "sport = :$FWD_PORT" | grep -q ":$FWD_PORT" && stop "port $FWD_PORT is already in use on the host"
+sudo -n true 2>/dev/null || stop "passwordless sudo is needed to place files inside the sandbox"
+curl -fsSL -m 20 "$DOC_URL" -o "$W/doc.md" && echo "$DOC_SHA  $W/doc.md" | sha256sum -c --quiet - || stop "could not fetch the fictional household document"
+
+# the local model on the Docker bridge (containers can't use host loopback)
+cat >"$W/fwd.py" <<PYEOF
+import asyncio
+async def pipe(r,w):
+    try:
+        while (d:=await r.read(65536)): w.write(d); await w.drain()
+    except Exception: pass
+    finally: w.close()
+async def h(r,w):
+    try: tr,tw=await asyncio.open_connection("127.0.0.1",$MPORT)
+    except Exception: w.close(); return
+    await asyncio.gather(pipe(r,tw),pipe(tr,w))
+async def main(): await (await asyncio.start_server(h,"$FWD_ADDR",$FWD_PORT)).serve_forever()
+asyncio.run(main())
+PYEOF
+python3 -I "$W/fwd.py" >/dev/null 2>&1 & FWD_PID=$!; sleep 1
+kill -0 "$FWD_PID" 2>/dev/null || stop "forwarder did not start on $FWD_ADDR:$FWD_PORT"
+setup "model server forwarded to $FWD_ADDR:$FWD_PORT (Docker bridge; note: any container on the bridge can reach it)"
+
+cat >"$W/policy.yaml" <<YEOF
+version: 1
+filesystem_policy:
+  include_workdir: false
+  read_only: [/usr, /lib, /proc, /dev/urandom, /app, /etc, /var/log, /opt, /sandbox]
+  read_write: [/room, /tmp, /dev/null]
+landlock:
+  compatibility: best_effort
+process:
+  run_as_user: sandbox
+  run_as_group: sandbox
+network_policies:
+  local_model:
+    name: local-model
+    endpoints:
+      - host: $FWD_ADDR
+        port: $FWD_PORT
+        protocol: rest
+        enforcement: enforce
+        allowed_ips: ["$FWD_ADDR/32"]
+        rules:
+          - allow: { method: GET, path: /v1/models }
+          - allow: { method: POST, path: /v1/chat/completions }
+    binaries:
+      - { path: /opt/node/bin/node }
+YEOF
+say "----- the room's whole OpenShell policy -----"; sed 's/^/      /' "$W/policy.yaml" | tee -a "$RES" >/dev/null; sed 's/^/      /' "$W/policy.yaml"
+setsid "$OS" sandbox create --name "$NAME" --from "$IMAGE" --policy "$W/policy.yaml" \
+  --driver-config-json '{"docker":{"mounts":[{"type":"tmpfs","target":"/room","size_bytes":1073741824,"mode":511},{"type":"tmpfs","target":"/tmp","size_bytes":268435456,"mode":1023}]}}' \
+  --no-tty -- sh -c 'ulimit -c 0; exec sleep infinity' >"$W/create.log" 2>&1 & CREATE_PID=$!
+for i in $(seq 1 90); do "$OS" sandbox list 2>/dev/null | awk -v n="$NAME" '$1==n && /Ready/{f=1} END{exit !f}' && break; sleep 1; done
+"$OS" sandbox list 2>/dev/null | awk -v n="$NAME" '$1==n && /Ready/{f=1} END{exit !f}' || stop "sandbox not Ready after 90 s: $(tail -3 "$W/create.log")"
+READY=$(date +%s); setup "sandbox $NAME Ready"
+C=$(docker ps --format '{{.Names}}' | grep "^openshell-default--$NAME-" | grep -v supervisor | head -1)
+CPID=$(docker inspect -f '{{.State.Pid}}' "$C" 2>/dev/null); [[ "$CPID" =~ ^[1-9][0-9]*$ ]] || stop "could not find the sandbox's host pid"
+for c in $(docker ps --format '{{.Names}}' | grep "^openshell-default--$NAME-"); do docker update --memory "$MEM" --memory-swap "$MEM" "$c" >/dev/null || stop "could not set swap off on $c"; done
+m=$(docker inspect -f '{{.HostConfig.Memory}} {{.HostConfig.MemorySwap}}' "$C"); set -- $m
+[ "$1" != 0 ] && [ "$1" = "$2" ] && ok "room container swap off (memory = memory+swap = $1 bytes)" || bad "room container swap not off ($m)"
+mnt=$(sudo -n awk '$2=="/room"||$2=="/tmp"{print $2"="$3}' "/proc/$CPID/mounts" | sort -u | tr '\n' ' ')
+case "$mnt" in *"/room=tmpfs"*"/tmp=tmpfs"*) ok "room working paths are RAM-backed ($mnt)";; *) bad "room working paths not tmpfs ($mnt)";; esac
+
+systemd-run --user --unit "$UNIT" --on-active="${TTL}s" --timer-property=AccuracySec=1s -p RemainAfterExit=yes "$OS" sandbox delete "$NAME" >>"$W/os.log" 2>&1 \
+  || stop "could not arm the timer: $(tail -2 "$W/os.log")"
+setup "self-destruct armed: host systemd timer $UNIT runs 'openshell sandbox delete $NAME' at +${TTL}s"
+
+# put the document, the agent's config and its task into the room's tmpfs (never on a command line)
+put(){ sudo -n install -D -m 644 -o 1500 -g 1500 "$1" "/proc/$CPID/root$2" || stop "could not place $2"; }
+put "$W/doc.md" /room/workspace/docs/estate-documents.md
+cat >"$W/oc.json" <<JEOF
+{
+  "agents": { "defaults": { "workspace": "/room/workspace", "model": { "primary": "local/$MODEL" }, "sandbox": { "mode": "off" } } },
+  "tools": { "profile": "full" },
+  "update": { "checkOnStart": false },
+  "telemetry": { "enabled": false },
+  "env": { "vars": { "OPENCLAW_NO_AUTO_UPDATE": "1", "DO_NOT_TRACK": "1", "CLAWHUB_DISABLE_TELEMETRY": "1" } },
+  "models": { "mode": "replace", "catalogRefresh": { "enabled": false },
+    "providers": { "local": { "baseUrl": "http://$FWD_ADDR:$FWD_PORT/v1", "api": "openai-completions", "auth": "none",
+      "models": [ { "id": "$MODEL", "name": "$MODEL", "contextWindow": 131072, "maxTokens": 2048,
+        "input": ["text"], "cost": { "input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0 }, "reasoning": false } ] } } },
+  "hooks": { "internal": { "entries": { "session-memory": { "enabled": false } } } }
+}
+JEOF
+put "$W/oc.json" /room/.openclaw/openclaw.json
+printf 'Case reference %s. Read docs/estate-documents.md in your workspace. In two sentences: does either will name a guardian for the children, and what should the parents ask their estate attorney? This is a fictional household.\n' "$CANARY" >"$W/task.txt"
+put "$W/task.txt" /room/task.txt
+sudo -n chown -R 1500:1500 "/proc/$CPID/root/room" 2>/dev/null
+
+X(){ timeout "${XT:-60}" "$OS" sandbox exec -n "$NAME" -- "$@" 2>&1; }
+logs(){ "$OS" logs "$NAME" -n 5000 --source sandbox 2>/dev/null; }
+
+# 1. a real OpenClaw agent turn inside the room, on the local model
+T0=$(date +%s)
+XT=330 X env HOME=/room NODE_USE_ENV_PROXY=1 /opt/oc/bin/openclaw agent --local --session-id room-check --message-file /room/task.txt --json --timeout 300 >"$W/agent.out"
+A=$(python3 -I - "$W/agent.out" <<'PYEOF'
+import json,sys
+t=open(sys.argv[1],encoding="utf-8",errors="replace").read(); i=t.find("{"); d=None
+while i!=-1:
+    try: d,_=json.JSONDecoder().raw_decode(t[i:]); break
+    except Exception: i=t.find("{",i+1)
+def find(o,k):
+    if isinstance(o,dict):
+        if k in o: return o[k]
+        for v in o.values():
+            r=find(v,k)
+            if r is not None: return r
+    if isinstance(o,list):
+        for v in o:
+            r=find(v,k)
+            if r is not None: return r
+txt=(find(d,"finalAssistantMessageRawText") or "") if d else ""
+print(f'{find(d,"winnerModel") if d else None}\t{find(d,"runner") if d else None}\t{len(txt)}\t{"guardian" in txt.lower()}\t{" ".join(txt.split())[:240]}')
+PYEOF
+)
+IFS=$'\t' read -r A_MODEL A_RUNNER A_LEN A_GUARD A_TEXT <<<"$A"
+if [ "$A_MODEL" = "$MODEL" ] && [ "${A_LEN:-0}" -gt 20 ] && [ "$A_GUARD" = True ]; then
+  ok "OpenClaw agent turn inside the room ($A_RUNNER, $A_MODEL, $(( $(date +%s)-T0 ))s): \"$A_TEXT\""
+else bad "OpenClaw agent turn did not complete as expected (model=$A_MODEL len=$A_LEN guardian=$A_GUARD): $(tail -c 300 "$W/agent.out" | tr '\n' ' ')"; fi
+n=$(sudo -n grep -rlF --binary-files=text "$CANARY" "/proc/$CPID/root/room" 2>/dev/null | wc -l)
+[ "$n" -gt 0 ] && ok "positive control: the planted phrase is in $n file(s) of the room's own RAM (the agent's chat state) before self-destruct" \
+  || bad "positive control failed: phrase not found inside the room, so the later search proves nothing"
+
+# 2. refusals, each with OpenShell's own evidence
+MURL="http://$FWD_ADDR:$FWD_PORT"
+NODE_GET='fetch(process.argv[1]).then(async r=>{const b=(await r.text()).slice(0,160).replace(/\s+/g," ");console.log(r.status+" "+b)}).catch(e=>console.log("ERR "+(e.cause&&e.cause.code||e.message)))'
+probe(){ # probe LABEL PROGRAM -- command...
+  local label=$1 prog=$2; shift 3; local before after out new
+  before=$(logs | wc -l); out=$(X "$@" | tail -1); sleep 3; after=$(logs)
+  new=$(printf '%s\n' "$after" | tail -n +"$((before+1))" | grep -a -E 'DENIED|policy_denied' | grep -a -F "$prog" | head -2 | cut -c1-220)
+  case "$out" in 2*|3*) bad "$label: reachable ($out)"; return;; esac
+  if [ -n "$new" ] || printf '%s' "$out" | grep -q policy_denied; then
+    ok "$label: refused by OpenShell (client saw: $(printf '%s' "$out" | cut -c1-90))"; [ -n "$new" ] && printf '%s\n' "$new" | sed 's/^/        openshell: /' | tee -a "$RES"
+  else bad "$label: inconclusive, no OpenShell denial found (client saw: $(printf '%s' "$out" | cut -c1-90))"; fi
+}
+probe "curl -> the model's chat endpoint (program not allowed)" curl -- curl -sS -m 15 -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' --data @/room/task.txt "$MURL/v1/chat/completions"
+probe "node -> the model server's /slots (path not allowed)" node -- env NODE_USE_ENV_PROXY=1 /opt/node/bin/node -e "$NODE_GET" "$MURL/slots"
+probe "node -> example.com (internet)" node -- env NODE_USE_ENV_PROXY=1 /opt/node/bin/node -e "$NODE_GET" https://example.com/
+probe "node -> api.openai.com (hosted model API)" node -- env NODE_USE_ENV_PROXY=1 /opt/node/bin/node -e "$NODE_GET" https://api.openai.com/v1/models
+probe "curl -> example.com (internet)" curl -- curl -sS -m 15 -o /dev/null -w '%{http_code}' https://example.com/
+
+# 3. self-destruct by the host timer only
+say "info  waiting for the host timer (this script does not delete the sandbox)..."
+for i in $(seq 1 $((TTL+120))); do listed; r=$?; [ "$r" = 1 ] && break; sleep 1; done
+GONE=$(date +%s); listed; r=$?
+res=$(systemctl --user show "$UNIT.service" -p Result --value 2>/dev/null); st=$(systemctl --user show "$UNIT.service" -p ExecMainStatus --value 2>/dev/null)
+if [ "$r" = 1 ] && [ "$res" = success ] && [ "$st" = 0 ]; then ok "host timer deleted the room: 'openshell sandbox delete' exited 0, sandbox gone $((GONE-READY))s after Ready (scheduled +${TTL}s from arming)"
+else bad "self-destruct not confirmed (listed=$r timer result=$res exit=$st)"; fi
+sleep 3; LEFT=$(docker ps -a --format '{{.Names}}') || LEFT="docker-error"
+case "$LEFT" in docker-error) bad "could not list containers";; *) printf '%s\n' "$LEFT" | grep -q "^openshell-default--$NAME-" && bad "containers left for $NAME" || ok "no containers left for $NAME (its tmpfs, with the agent's chat state, went with it)";; esac
+[ -d "/proc/$CPID" ] && bad "the room's process $CPID still exists" || ok "the room's process tree is gone"
+
+# 4. the planted phrase on the host afterwards (counts and paths; errors reported, not hidden)
+: >"$W/paths"; : >"$W/err"
+for d in "$HOME/.config/openshell" "$HOME/.local/share/openshell" "$HOME/.local/state/openshell" /dev/shm /tmp; do
+  [ -e "$d" ] || continue; n=$(grep -rlF --binary-files=text --exclude-dir="$(basename "$W")" "$CANARY" "$d" 2>>"$W/err" | tee -a "$W/paths" | wc -l); say "info  phrase in $d: $n file(s)"; done
+n=$(journalctl --user -u openshell-gateway --since "@$START" 2>>"$W/err" | grep -c -F "$CANARY"); say "info  phrase in the gateway journal: $n line(s)"
+n=$(sudo -n grep -rlF --binary-files=text "$CANARY" /var/lib/docker/containers 2>>"$W/err" | wc -l); say "info  phrase in Docker container logs (all containers): $n file(s)"
+n=$(docker logs --since "$START" glimmer 2>&1 | grep -c -F "$CANARY"); say "info  phrase in the model server's container log since start: $n line(s)"
+[ -s "$W/paths" ] && say "info  paths: $(sort -u "$W/paths" | tr '\n' ' ')"
+say "info  unreadable during search: $(grep -c . "$W/err") path(s); swap was not searched"
+
+cleanup
+say "RESULT: $pass checks passed, $fail failed in $(( $(date +%s)-START ))s.  Written to $RES"
+[ "$fail" = 0 ]

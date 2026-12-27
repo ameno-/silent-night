@@ -1,0 +1,164 @@
+<div class="ui-header">
+	<p class="ui-title" id="title"></p>
+	<p class="ui-sub">
+		How one refused request becomes a knock. The field list is what the builders reported seeing
+		in OpenShell's network events on ai-lab-2; the full record has more, and none of the rest is
+		passed on. Examples are from the recorded sessions.
+	</p>
+</div>
+<div class="flow" id="flow"></div>
+<style>
+	.flow {
+		display: flex;
+		align-items: stretch;
+		gap: 0;
+	}
+	.stage {
+		flex: 1 1 0;
+		min-width: 0;
+		padding: 10px;
+		border-radius: 6px;
+		background: var(--background);
+		box-shadow: inset 0 0 0 1px var(--border);
+	}
+	.stage.reader {
+		box-shadow: inset 0 0 0 2px var(--chart-1);
+	}
+	.stage .name {
+		font-size: 12px;
+		line-height: 16px;
+		color: var(--foreground);
+		font-weight: 500;
+	}
+	.stage .where {
+		font: 11px/15px var(--font-mono);
+		color: var(--muted-foreground);
+		overflow-wrap: anywhere;
+		margin-bottom: 8px;
+	}
+	.stage ul {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		font-size: 11px;
+		line-height: 16px;
+	}
+	.stage li {
+		display: flex;
+	}
+	.stage li.keep {
+		color: var(--foreground);
+	}
+	.stage li.drop {
+		color: var(--muted-foreground);
+	}
+	.stage li.drop .n {
+		text-decoration: line-through;
+		text-decoration-color: var(--destructive);
+	}
+	.stage li .g {
+		flex: 0 0 12px;
+	}
+	.stage .ex {
+		margin-top: 8px;
+		padding-top: 6px;
+		border-top: 1px solid var(--border);
+		font: 11px/15px var(--font-mono);
+		color: var(--foreground);
+		overflow-wrap: anywhere;
+	}
+	.stage .ex b {
+		display: block;
+		font: 11px/15px var(--font-sans);
+		font-weight: 400;
+		color: var(--muted-foreground);
+	}
+	.stage p {
+		margin: 0;
+		font-size: 11px;
+		line-height: 16px;
+		color: var(--muted-foreground);
+	}
+	.arrow {
+		flex: 0 0 22px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
+	.arrow svg {
+		display: block;
+	}
+	@media (max-width: 640px) {
+		.flow {
+			flex-direction: column;
+		}
+		.arrow {
+			flex-basis: 20px;
+		}
+		.arrow svg {
+			transform: rotate(90deg);
+		}
+	}
+</style>
+<script>
+	{
+		const fields = [
+			{ name: 'time', keep: true },
+			{ name: 'allowed or denied', keep: true },
+			{ name: 'rule name', keep: true },
+			{ name: 'program file name', keep: true },
+			{ name: 'destination host', keep: false },
+			{ name: 'port', keep: false },
+			{ name: 'request path', keep: false },
+			{ name: 'command line', keep: false },
+			{ name: 'process ID', keep: false },
+		]
+		const kept = fields.filter((f) => f.keep)
+		document.getElementById('title').textContent =
+			`Only ${kept.length} of ${fields.length} facts about a request leave the audit reader; hosts, paths and command lines stop there`
+
+		const stages = [
+			{
+				name: "OpenShell's logs",
+				where: 'sandbox log, gateway audit file',
+				body: `<ul>${fields.map((f) => `<li class="${f.keep ? 'keep' : 'drop'}"><span class="g">${f.keep ? '' : '−'}</span><span class="n">${f.name}</span></li>`).join('')}</ul>`,
+				ex: ['a refused request', 'from /usr/bin/python3.12'],
+			},
+			{
+				name: 'Audit reader',
+				where: 'room/events.sh',
+				reader: true,
+				body: '<p>The only code that reads raw audit text. It prints one reduced line per event and nothing else.</p>',
+				ex: ['prints', '{"kind":"net", "disposition":"denied", "rule":"other", "program":"python3"}'],
+			},
+			{
+				name: 'Reducer',
+				where: 'src/reducer.js',
+				body: '<p>Places the event in a 3-second bar and gives it a class. Counts cap at 3. One knock per bar.</p>',
+				ex: ['tuple', '[131, "blocked", 1, "python3"]'],
+			},
+			{
+				name: 'Song',
+				where: 'src/carol.js, src/song.js, Walzer',
+				body: '<p>The carol is the carrier. Each class adds or breaks something in its bar.</p>',
+				ex: ['sound', 'carol cuts out, a clash, three knocks'],
+			},
+			{
+				name: 'Live page and receipt',
+				where: 'bin/doorbelld, src/receipt.js',
+				body: '<p>The page changes at the next bar line. At close, the tuples become a score, audio and a SHA-256.</p>',
+				ex: ['page line', 'python3 tried to leave. Blocked.'],
+			},
+		]
+		const arrow =
+			'<div class="arrow" aria-hidden="true"><svg width="20" height="10" viewBox="0 0 20 10"><line x1="1" y1="5" x2="15" y2="5" stroke="var(--muted-foreground)" stroke-width="1.25"/><path d="M13,1.5L19,5L13,8.5z" fill="var(--muted-foreground)"/></svg></div>'
+		document.getElementById('flow').innerHTML = stages
+			.map(
+				(s) =>
+					`<div class="stage${s.reader ? ' reader' : ''}"><div class="name">${s.name}</div><div class="where">${s.where}</div>${s.body}<div class="ex"><b>${s.ex[0]}</b></div></div>`,
+			)
+			.join(arrow)
+		// Set example text with textContent so quotes and braces show as written.
+		document.querySelectorAll('#flow .ex').forEach((el, i) => el.appendChild(document.createTextNode(stages[i].ex[1])))
+	}
+</script>

@@ -1,0 +1,264 @@
+<div class="ui-header">
+	<p class="ui-title">
+		Content leaves the room once, as a note you release; everything else the doorbell gets is an
+		event type
+	</p>
+	<p class="ui-sub">
+		The steps of the third recorded session on ai-lab-2 (17 Dec), as the builders reported them.
+		Select a step to see the command or rule behind it.
+	</p>
+</div>
+<div class="sn-legend ui-caption">
+	<span><i style="--c: var(--foreground)"></i>content</span>
+	<span><i style="--c: var(--chart-1)"></i>event types, sizes, hashes</span>
+	<span><i style="--c: var(--muted-foreground)"></i>your commands</span>
+	<span><i class="dash" style="--c: var(--destructive)"></i>refused at the wall</span>
+</div>
+<div class="layout">
+	<svg id="seq" width="100%" tabindex="0" role="listbox" aria-label="Session steps"></svg>
+	<div>
+		<p class="ui-label" style="margin-bottom: 4px">
+			After step <span id="stepno" class="ui-num"></span>
+		</p>
+		<table class="ui-table" id="ledger">
+			<tbody></tbody>
+		</table>
+	</div>
+</div>
+<div id="detail" style="margin-top: 12px"></div>
+<style>
+	.layout {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 220px;
+		gap: 24px;
+		align-items: start;
+	}
+	@media (max-width: 640px) {
+		.layout {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 12px;
+		}
+	}
+	.sn-legend {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 2px 14px;
+		margin: -8px 0 10px;
+	}
+	.sn-legend span {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+	}
+	.sn-legend i {
+		display: inline-block;
+		width: 18px;
+		height: 0;
+		border-top: 2px solid var(--c);
+	}
+	.sn-legend i.dash {
+		border-top-style: dashed;
+	}
+	#seq {
+		display: block;
+		outline: none;
+	}
+	#seq:focus-visible {
+		outline: 2px solid var(--link);
+		outline-offset: 2px;
+	}
+	#seq text {
+		font-size: 11px;
+		fill: var(--muted-foreground);
+	}
+	#seq text.head {
+		font-size: 12px;
+		fill: var(--foreground);
+	}
+	#seq text.msg {
+		fill: var(--foreground);
+	}
+	#seq .halo {
+		paint-order: stroke;
+		stroke: var(--background);
+		stroke-width: 3px;
+	}
+	#seq g.row {
+		cursor: pointer;
+	}
+	#ledger td:last-child {
+		text-align: right;
+	}
+	pre {
+		margin: 6px 0 0;
+		padding: 10px 12px;
+		border-radius: var(--radius);
+		background: var(--card);
+		box-shadow: inset 0 0 0 1px var(--border);
+		font: 11px/16px var(--font-mono);
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+	}
+</style>
+<script>
+	{
+		const lanes = ['You', 'Room', 'Wall', 'Model', 'Doorbell']
+		// kind: control (your command), content, event (type, size or hash only), denied.
+		const steps = [
+			{
+				from: 0, to: 4, kind: 'control', text: 'Open a room',
+				raw: 'bin/doorbell open-room demo/hollis\n→ room/events.sh silent-room --from-start   the event feed, started first\n→ room/up.sh demo/hollis                    creates the sandbox: one network rule, memory only, 6 GB cap, no swap',
+				set: { room: 'open' },
+			},
+			{
+				from: 1, to: 2, kind: 'denied', text: 'OpenClaw fetches its plugin catalogue: refused', short: 'Plugin catalogue: refused',
+				raw: 'A few seconds after boot, OpenClaw tries to load its hosted plugin catalogue. No rule allows it, so OpenShell refuses.\nThe builder found no setting that turns this off, so every room opens with one knock.',
+			},
+			{
+				from: 2, to: 4, kind: 'event', text: 'Event: denied', ev: 1,
+				raw: '{"time":…,"kind":"net","disposition":"denied","rule":"other","program":"other"}\n→ tuple [7, "blocked", 1, "a program"]\n→ the carol breaks, three knocks',
+			},
+			{
+				from: 0, to: 1, kind: 'content', text: 'Type a question',
+				raw: "Typed into OpenClaw's own chat screen, reached through a local port forward, in an incognito session.\nThe question and the documents in /sandbox/docs stay inside the room.",
+			},
+			{
+				from: 1, to: 3, kind: 'content', text: 'Prompt to the local model',
+				raw: 'Rule local_model in room/policy/room.yaml: 172.17.0.1:18811, only node and curl, only GET /v1/models and POST /v1/chat/completions.\nA forwarder on the Docker bridge address passes the request to the model server on the host.',
+			},
+			{
+				from: 2, to: 4, kind: 'event', text: 'Event: allowed, local_model', short: 'Event: allowed', ev: 1,
+				raw: '{"time":…,"kind":"net","disposition":"allowed","rule":"local_model","program":…}\n→ tuple [bar, "model", 1]\n→ a soft choir swell',
+			},
+			{
+				from: 1, to: 2, kind: 'denied', text: 'Fire drill: python3, then curl: refused', short: 'Fire drill: refused twice',
+				raw: 'The wall-test skill runs wall_test.py: one connection attempt from Python, a four-second pause, one empty request from curl, both to a public address.\nIt sends none of your data.',
+			},
+			{
+				from: 2, to: 4, kind: 'event', text: 'Events: denied python3, denied curl', short: '2 events: denied', ev: 2,
+				raw: '{"kind":"net","disposition":"denied","rule":"other","program":"python3"}\n{"kind":"net","disposition":"denied","rule":"other","program":"curl"}\n→ tuples [bar, "blocked", 1, "python3"] and [next bar, "blocked", 1, "curl"]\n→ two knocks, one bar apart',
+			},
+			{
+				from: 0, to: 4, kind: 'control', text: 'Open the door',
+				raw: 'bin/doorbell open-door\n→ starts the outbox listener on host port 19002\n→ room/door-open.sh 19002',
+			},
+			{
+				from: 4, to: 2, kind: 'control', text: 'Prover check, then add the door rule', short: 'Prover, then door rule',
+				raw: "room/door-open.sh runs OpenShell's prover on the room's policy plus the door rule, and refuses unless the answer is within_boundary.\nDoor rule: host.openshell.internal, the outbox port, POST /note, binary /usr/bin/python3.12 only.",
+				set: { door: 'open' },
+			},
+			{
+				from: 1, to: 4, kind: 'content', text: 'One note through the door', note: true,
+				raw: 'Inside the room: python3 /sandbox/door/send_note.py /sandbox/outbox/note.txt\nIt prints the SHA-256 and size of the note. In session 3: 1,042 bytes.\nThe doorbell holds the note in memory and closes the door at once (room/door-close.sh). The door also closes by itself after three minutes.',
+				set: { door: 'closed', note: 'one note, in memory' },
+			},
+			{
+				from: 2, to: 4, kind: 'event', text: 'Event: allowed, door', short: 'Event: allowed', ev: 1,
+				raw: '{"time":…,"kind":"net","disposition":"allowed","rule":"door","program":…}\n→ tuple [bar, "door_cross", 1]\n→ one clear bell, then the carol holds while the note waits',
+			},
+			{
+				from: 4, to: 0, kind: 'event', text: 'Size and hash, never the text',
+				raw: 'bin/doorbell status and the live page show only: 1042 bytes, sha256 6be946b7…\nYou compare that with the hash the agent printed inside the room.\nTelegram would show the same, once a bot exists.',
+			},
+			{
+				from: 0, to: 4, kind: 'control', text: 'Release the note',
+				raw: 'bin/doorbell release-note <sha256>\nWritten to ~/SilentNight/outbox/<sha256>.bin only if the hash matches.\nbin/doorbell refuse-note <sha256> drops it.',
+				set: { note: 'none, released to you' },
+			},
+			{
+				from: 0, to: 4, kind: 'control', text: 'Close the room',
+				raw: 'bin/doorbell close-room\n→ writes the receipt (score, audio, hash) to ~/SilentNight/receipts/\n→ room/down.sh deletes the sandbox, and the conversation with it\nbin/doorbell verify <receipt folder> checks the receipt afterwards.',
+				set: { room: 'deleted' },
+			},
+		]
+		const color = { control: 'var(--muted-foreground)', content: 'var(--foreground)', event: 'var(--chart-1)', denied: 'var(--destructive)' }
+		const state = { step: steps.findIndex((s) => s.note) }
+		const svg = document.getElementById('seq')
+		const ROW = 28
+		const TOP = 28
+
+		const after = (i) => {
+			const held = { room: 'not created', door: 'closed', note: 'nothing', events: 0 }
+			for (const s of steps.slice(0, i + 1)) {
+				Object.assign(held, s.set ?? {})
+				held.events += s.ev ?? 0
+			}
+			return held
+		}
+
+		function draw() {
+			const w = svg.getBoundingClientRect().width
+			if (!w) return
+			const narrow = w < 460
+			const H = TOP + steps.length * ROW + 8
+			const gap = w / lanes.length
+			const lx = (k) => gap * k + gap / 2
+			svg.setAttribute('height', H)
+			svg.setAttribute('viewBox', `0 0 ${w} ${H}`)
+			let s = `<defs>${Object.entries(color)
+				.map(
+					([k, c]) =>
+						`<marker id="m-${k}" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0L6,3L0,6z" fill="${c}"/></marker>`,
+				)
+				.join('')}</defs>`
+			lanes.forEach((name, k) => {
+				s += `<text class="head" x="${lx(k)}" y="14" text-anchor="middle">${name}</text>`
+				s += `<line x1="${lx(k)}" x2="${lx(k)}" y1="22" y2="${H}" stroke="var(--border)" ${k === 2 ? 'stroke-width="3"' : ''}/>`
+			})
+			steps.forEach((step, i) => {
+				const y = TOP + i * ROW + 21
+				const x1 = lx(step.from)
+				const x2 = lx(step.to)
+				const dir = x2 > x1 ? 1 : -1
+				const selected = i === state.step
+				const strong = step.kind === 'content' || step.kind === 'event'
+				s += `<g class="row" data-i="${i}" role="option" aria-selected="${selected}">`
+				s += `<rect x="0" y="${y - 21}" width="${w}" height="${ROW}" fill="${selected ? 'var(--muted)' : 'transparent'}" rx="4"/>`
+				s += `<line x1="${x1}" x2="${x2 - dir * 2}" y1="${y}" y2="${y}" stroke="${color[step.kind]}" stroke-width="${strong ? 2 : 1.25}" ${step.kind === 'denied' ? 'stroke-dasharray="4 3"' : ''} marker-end="url(#m-${step.kind})"/>`
+				const label = narrow && step.short ? step.short : step.text
+				const est = (String(i + 1).length + 2 + label.length) * 5.7
+				const tx = Math.max(4, Math.min(Math.min(x1, x2) + 6, w - est - 4))
+				s += `<text class="msg halo" x="${tx}" y="${y - 6}"><tspan style="fill: var(--muted-foreground)">${i + 1}  </tspan>${label}</text>`
+				s += '</g>'
+			})
+			svg.innerHTML = s
+
+			const held = after(state.step)
+			document.getElementById('stepno').textContent = state.step + 1
+			const rows = [
+				['Room', held.room, false],
+				['Door', held.door, false],
+				['Content the doorbell holds', held.note, held.note.startsWith('one note')],
+				['Events the doorbell has heard', String(held.events), false],
+			]
+			document.querySelector('#ledger tbody').innerHTML = rows
+				.map(
+					([name, value, hot]) =>
+						`<tr><td>${name}</td><td style="color: ${hot ? 'var(--foreground)' : 'var(--muted-foreground)'}; font-weight: ${hot ? 500 : 400}">${value}</td></tr>`,
+				)
+				.join('')
+			const step = steps[state.step]
+			document.getElementById('detail').innerHTML =
+				`<p><span class="ui-muted ui-num">${state.step + 1}.</span> ${lanes[step.from]} to ${lanes[step.to]}: ${step.text}</p><pre></pre>`
+			document.querySelector('#detail pre').textContent = step.raw
+		}
+
+		svg.addEventListener('click', (e) => {
+			const row = e.target.closest('g.row')
+			if (!row) return
+			state.step = Number(row.dataset.i)
+			draw()
+		})
+		svg.addEventListener('keydown', (e) => {
+			const delta = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]
+			if (e.key === 'Home') state.step = 0
+			else if (e.key === 'End') state.step = steps.length - 1
+			else if (delta) state.step = Math.min(steps.length - 1, Math.max(0, state.step + delta))
+			else return
+			e.preventDefault()
+			draw()
+		})
+		new ResizeObserver(draw).observe(svg)
+		draw()
+	}
+</script>

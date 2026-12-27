@@ -1,0 +1,17 @@
+{
+  "name": "silent-night",
+  "version": "0.1.0",
+  "description": "Silent Night doorbell: OpenShell audit events as a carol and a receipt song",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test \"test/*.test.js\""
+  },
+  "keywords": [],
+  "author": "",
+  "license": "UNLICENSED",
+  "type": "module",
+  "dependencies": {
+    "walzerjs": "^0.2.0"
+  },
+  "private": "true"
+}
